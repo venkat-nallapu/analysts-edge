@@ -58,3 +58,5 @@ main p a:visited,main li a:visited,.pager a:visited{color:var(--visited)}#contin
 @media (min-width:861px){#menu{display:block}:root[data-nav=hidden] nav{display:none}:root[data-nav=hidden] main{max-width:min(808px,calc(100% - var(--right)));margin-left:max(0px,(100% - var(--right) - 808px) / 2)}}
 @media (max-width:860px),(pointer:coarse){nav a,nav summary{padding:11px 0;min-height:44px}nav a{display:block}#toc a{padding-top:11px;padding-bottom:11px}#toc summary,.qa summary{min-height:44px}header button,#search{min-height:44px;min-width:44px}header>a{display:inline-flex;align-items:center;min-height:44px}.copy{min-height:36px}.deck button,.deck select,#settings button,.q button{min-height:44px}.code pre{padding-top:46px}.done{display:block;padding:10px 0}.pager a{padding:10px 0}}
 nav a.home{font-weight:700}
+header>a.brand{display:inline-flex;align-items:center;gap:8px;flex:none}.brand img{display:block}
+@media (max-width:360px){.brand img{display:none}}

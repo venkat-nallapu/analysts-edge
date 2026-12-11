@@ -157,9 +157,9 @@ def page(title, body, num=None):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><link rel="stylesheet" href="style.css">{SAVED_LOOK}</head>
+<title>{html.escape(title)}</title><link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">{SAVED_LOOK}</head>
 <body{' class="has-toc" data-chapter="%d"' % num if num else ""}><header><button id="menu" aria-label="Contents" aria-expanded="false" title="Show or hide contents (f)">☰</button>
-<a href="index.html"><strong class="long">{html.escape(BOOK['title'])}</strong><strong class="short">Home</strong></a>
+<a class="brand" href="index.html"><img src="logo.svg" alt="" width="28" height="28"><strong class="long">{html.escape(BOOK['title'])}</strong><strong class="short">Home</strong></a>
 <a href="flashcards.html">Flashcards</a>
 <input id="search" aria-label="Search the book" placeholder="Search the book  (Ctrl+K)" autocomplete="off">
 <button id="aa" aria-label="Reading settings" aria-expanded="false">Aa</button>
@@ -223,7 +223,7 @@ def main():
     (SITE / "flashcards.html").write_text(page("Flashcards", flash))
     data = json.dumps({"index": index, "cards": cards}).replace("</", "<\\/")
     (SITE / "data.js").write_text(f"window.BOOK={data};")
-    for name in ("style.css", "app.js"):
+    for name in ("style.css", "app.js", "logo.svg"):
         (SITE / name).write_text((ROOT / "assets" / name).read_text())
     (SITE / "fonts").mkdir(exist_ok=True)
     for font in (ROOT / "assets" / "fonts").iterdir():
