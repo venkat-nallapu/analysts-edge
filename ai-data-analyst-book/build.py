@@ -117,6 +117,18 @@ def render(md):
     return "\n".join(out)
 
 
+def hide_answers(body):
+    """In "Interview corner", show each question and fold its answer away."""
+    def fold(section):
+        return re.sub(
+            r"<p><strong>(.+?)</strong>\s*(.+?)</p>",
+            r'<details class="qa"><summary><strong>\1</strong> <span>Show answer</span></summary><p>\2</p></details>',
+            section.group(0),
+        )
+
+    return re.sub(r'<h2 id="[^"]*interview-corner">.*?(?=<h2 |\Z)', fold, body, flags=re.S)
+
+
 def toc(body, minutes):
     """The "On this page" list, built from the chapter's section headings."""
     items = "".join(
@@ -128,25 +140,27 @@ def toc(body, minutes):
 
 
 # Applied before the page paints, so a saved theme or text size never flashes.
-SAVED_LOOK = ('<script>try{for(const k of ["theme","size"]){const v=localStorage.getItem(k);'
+SAVED_LOOK = ('<script>try{for(const k of ["theme","size","nav"]){const v=localStorage.getItem(k);'
               'if(v)document.documentElement.dataset[k]=v}}catch{}</script>')
 
 
 def page(title, body, num=None):
     nav = []
     for part in BOOK["parts"]:
-        nav.append(f"<h4>{html.escape(part['title'])}</h4>")
+        current = " open" if any(n == num for n, _ in part["chapters"]) else ""
+        nav.append(f"<details{current}><summary>{html.escape(part['title'])}</summary>")
         for n, t in part["chapters"]:
-            here = ' class="here"' if n == num else ""
+            here = ' class="here" aria-current="page"' if n == num else ""
             nav.append(f'<a{here} data-ch="{n}" href="ch{n:02}.html">{n}. {html.escape(t)}</a>')
+        nav.append("</details>")
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><link rel="stylesheet" href="style.css">{SAVED_LOOK}</head>
-<body{' class="has-toc" data-chapter="%d"' % num if num else ""}><header><button id="menu" aria-label="Contents">☰</button>
+<body{' class="has-toc" data-chapter="%d"' % num if num else ""}><header><button id="menu" aria-label="Contents" aria-expanded="false" title="Show or hide contents (f)">☰</button>
 <a href="index.html"><strong class="long">{html.escape(BOOK['title'])}</strong><strong class="short">Home</strong></a>
 <a href="flashcards.html">Flashcards</a>
-<input id="search" placeholder="Search the book  (Ctrl+K)" autocomplete="off">
+<input id="search" aria-label="Search the book" placeholder="Search the book  (Ctrl+K)" autocomplete="off">
 <button id="aa" aria-label="Reading settings" aria-expanded="false">Aa</button>
 <div id="results"></div>
 <div id="settings" hidden><p>Theme</p><div data-set="theme"><button data-v="">Auto</button><button data-v="light">Light</button><button data-v="sepia">Sepia</button><button data-v="dark">Dark</button></div>
@@ -174,6 +188,7 @@ def main():
             for q, a in re.findall(r"^- (.+?) :: (.+)$", md, re.M):
                 cards.append({"n": n, "q": inline(q), "a": inline(a)})
             body = re.sub(r"<li>(.+?) :: (.+?)</li>", r"<li><strong>\1</strong> — \2</li>", body)
+            body = hide_answers(body)
             contents = toc(body, minutes)
         else:
             meta, done = f'<p class="meta">Chapter {n}</p>', ""
@@ -196,13 +211,22 @@ def main():
             home.append(f'<li><a href="ch{n:02}.html">{n}. {html.escape(t)}</a>{soon}</li>')
         home.append("</ul>")
     (SITE / "index.html").write_text(page(BOOK["title"], "".join(home)))
-    flash = ('<h1>Flashcards</h1><p class="meta" id="count"></p><div id="card"></div>'
-             '<p><button id="flip">Show answer</button> <button id="next">Next card</button></p>')
+    options = "".join(f'<option value="{n}">{n}. {html.escape(t)}</option>' for n, t in chapters if n in written)
+    flash = ('<h1>Flashcards</h1>'
+             f'<p class="deck"><label>Cards from <select id="from"><option value="0">All chapters</option>{options}</select></label>'
+             ' <button id="shuffle">Shuffle</button> <button id="restart">Start over</button></p>'
+             '<p class="meta" id="count" aria-live="polite"></p><div id="card" aria-live="polite"></div>'
+             '<p class="answers"><button id="flip">Show answer</button> <button id="again">Again</button> '
+             '<button id="got">Got it</button> <button id="next">Skip</button></p>'
+             '<p class="meta">Keys: Space shows the answer, → got it (or skip), ← again.</p>')
     (SITE / "flashcards.html").write_text(page("Flashcards", flash))
     data = json.dumps({"index": index, "cards": cards}).replace("</", "<\\/")
     (SITE / "data.js").write_text(f"window.BOOK={data};")
     for name in ("style.css", "app.js"):
         (SITE / name).write_text((ROOT / "assets" / name).read_text())
+    (SITE / "fonts").mkdir(exist_ok=True)
+    for font in (ROOT / "assets" / "fonts").iterdir():
+        (SITE / "fonts" / font.name).write_bytes(font.read_bytes())
     print(f"Built {len(chapters)} chapter pages ({len(written)} written), {len(cards)} flashcards")
 
 

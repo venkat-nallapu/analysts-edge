@@ -5,7 +5,7 @@ Evidence: screenshots of chapter 9, home and flashcards (desktop light, desktop 
 
 **Step 0 rating: 5/10.** The site is clean and calm. It shows a chapter well but does little to help you get through one. A 10 lets you resume where you stopped, see how far is left, adjust the page to your eyes, and test yourself in the flow.
 
-**Update 2026-12-11:** F1–F4 were approved and built. The scores and "today" descriptions below are from before that change. F5–F10 are still proposals.
+**Update 2026-12-11:** all ten (F1–F10) were approved and built. The scores and "today" descriptions below are from before those changes.
 
 ## Proposed improvements, most useful first
 
