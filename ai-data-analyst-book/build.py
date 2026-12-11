@@ -117,6 +117,21 @@ def render(md):
     return "\n".join(out)
 
 
+def toc(body, minutes):
+    """The "On this page" list, built from the chapter's section headings."""
+    items = "".join(
+        f'<li><a href="#{slug}">{re.sub(r"<[^>]+>", "", text)}</a></li>'
+        for slug, text in re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', body)
+    )
+    return (f'<details id="toc" data-min="{minutes}"><summary>On this page '
+            f'<span id="left">· {minutes} min left</span></summary><ul>{items}</ul></details>')
+
+
+# Applied before the page paints, so a saved theme or text size never flashes.
+SAVED_LOOK = ('<script>try{for(const k of ["theme","size"]){const v=localStorage.getItem(k);'
+              'if(v)document.documentElement.dataset[k]=v}}catch{}</script>')
+
+
 def page(title, body, num=None):
     nav = []
     for part in BOOK["parts"]:
@@ -127,12 +142,16 @@ def page(title, body, num=None):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><link rel="stylesheet" href="style.css"></head>
-<body><header><button id="menu" aria-label="Contents">☰</button>
-<a href="index.html"><strong>{html.escape(BOOK['title'])}</strong></a>
+<title>{html.escape(title)}</title><link rel="stylesheet" href="style.css">{SAVED_LOOK}</head>
+<body{' class="has-toc" data-chapter="%d"' % num if num else ""}><header><button id="menu" aria-label="Contents">☰</button>
+<a href="index.html"><strong class="long">{html.escape(BOOK['title'])}</strong><strong class="short">Home</strong></a>
 <a href="flashcards.html">Flashcards</a>
 <input id="search" placeholder="Search the book  (Ctrl+K)" autocomplete="off">
-<div id="results"></div></header>
+<button id="aa" aria-label="Reading settings" aria-expanded="false">Aa</button>
+<div id="results"></div>
+<div id="settings" hidden><p>Theme</p><div data-set="theme"><button data-v="">Auto</button><button data-v="light">Light</button><button data-v="sepia">Sepia</button><button data-v="dark">Dark</button></div>
+<p>Text size</p><div data-set="size"><button data-v="small">Small</button><button data-v="">Medium</button><button data-v="large">Large</button></div></div>
+<div id="progress"></div></header>
 <nav>{''.join(nav)}</nav><main>{body}</main>
 <script src="data.js"></script><script src="app.js"></script></body></html>"""
 
@@ -155,17 +174,19 @@ def main():
             for q, a in re.findall(r"^- (.+?) :: (.+)$", md, re.M):
                 cards.append({"n": n, "q": inline(q), "a": inline(a)})
             body = re.sub(r"<li>(.+?) :: (.+?)</li>", r"<li><strong>\1</strong> — \2</li>", body)
+            contents = toc(body, minutes)
         else:
             meta, done = f'<p class="meta">Chapter {n}</p>', ""
             body = "<p>This chapter is not written yet.</p>"
+            contents = ""
         pager = '<div class="pager">'
         pager += f'<a href="ch{n - 1:02}.html">← Previous</a>' if n > 1 else "<span></span>"
         pager += f'<a href="ch{n + 1:02}.html">Next →</a>' if n < len(chapters) else "<span></span>"
-        content = f"{meta}<h1>{html.escape(title)}</h1>{body}{done}{pager}</div>"
+        content = f"{meta}<h1>{html.escape(title)}</h1>{contents}{body}{done}{pager}</div>"
         (SITE / f"ch{n:02}.html").write_text(page(title, content, n))
 
     written = {c["n"] for c in index}
-    home = [f"<h1>{html.escape(BOOK['title'])}</h1><p class='meta'>{html.escape(BOOK['subtitle'])}</p>",
+    home = [f"<h1>{html.escape(BOOK['title'])}</h1><p class='meta'>{html.escape(BOOK['subtitle'])}</p><p id='continue' hidden></p>",
             f"<p>{len(chapters)} chapters · {len(BOOK['parts'])} parts · {len(written)} written so far</p>"]
     for part in BOOK["parts"]:
         ns = ",".join(str(n) for n, _ in part["chapters"])
