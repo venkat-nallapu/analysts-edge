@@ -145,7 +145,8 @@ SAVED_LOOK = ('<script>try{for(const k of ["theme","size","nav"]){const v=localS
 
 
 def page(title, body, num=None):
-    nav = []
+    here = ' class="home here" aria-current="page"' if title == BOOK["title"] else ' class="home"'
+    nav = [f'<a{here} href="index.html">⌂ Home</a>']
     for part in BOOK["parts"]:
         current = " open" if any(n == num for n, _ in part["chapters"]) else ""
         nav.append(f"<details{current}><summary>{html.escape(part['title'])}</summary>")
