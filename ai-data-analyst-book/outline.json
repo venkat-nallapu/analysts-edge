@@ -1,0 +1,60 @@
+{
+  "title": "The Analyst's Edge",
+  "subtitle": "A job-ready mastery book for the AI Data Analyst",
+  "parts": [
+    {"title": "Part I — The Job and the Foundations", "chapters": [
+      [1, "What an AI data analyst is actually paid to do"],
+      [2, "Metrics: if you can't define it, you can't query it"],
+      [3, "Data shapes: grain, keys, and why totals go wrong"],
+      [4, "Spreadsheets like a professional"]
+    ]},
+    {"title": "Part II — SQL Mastery", "chapters": [
+      [5, "SELECT, WHERE, and the order SQL really runs in"],
+      [6, "Aggregation: GROUP BY, HAVING, and the NULL traps"],
+      [7, "Joins: how rows multiply"],
+      [8, "Subqueries and CTEs: writing queries humans can read"],
+      [9, "Window functions: calculate across rows without losing them"],
+      [10, "Cohorts, funnels, and retention in SQL"],
+      [11, "Query performance and warehouse cost"]
+    ]},
+    {"title": "Part III — Python for Analysis", "chapters": [
+      [12, "Python for people who think in tables"],
+      [13, "pandas: select, filter, group, merge"],
+      [14, "Cleaning dirty data without lying to yourself"],
+      [15, "Exploratory data analysis as a repeatable routine"],
+      [16, "Automating the weekly report"]
+    ]},
+    {"title": "Part IV — Statistics That Survive Contact with Reality", "chapters": [
+      [17, "Distributions, averages, and why the median saves you"],
+      [18, "Sampling, uncertainty, and confidence intervals"],
+      [19, "Hypothesis tests and what a p-value does not say"],
+      [20, "A/B testing end to end"],
+      [21, "Correlation, confounding, and Simpson's paradox"],
+      [22, "Regression for analysts"],
+      [23, "Forecasting without fooling your manager"]
+    ]},
+    {"title": "Part V — Visualisation and Communication", "chapters": [
+      [24, "Choosing the chart that answers the question"],
+      [25, "Power BI: model first, visuals second"],
+      [26, "Tableau and the grammar of dashboards"],
+      [27, "Writing the one-page analysis a director will read"]
+    ]},
+    {"title": "Part VI — The AI in AI Data Analyst", "chapters": [
+      [28, "How LLMs work, for analysts"],
+      [29, "Prompting for analysis work"],
+      [30, "Text-to-SQL: using it, checking it, never trusting it blindly"],
+      [31, "LLMs over unstructured data: classify, extract, summarise"],
+      [32, "RAG and semantic layers: asking questions of company data"],
+      [33, "Analysis agents and tool use"],
+      [34, "Evaluating AI output: golden sets and error rates"],
+      [35, "Privacy, bias, and governance"]
+    ]},
+    {"title": "Part VII — Getting Hired", "chapters": [
+      [36, "The modern data stack: warehouses, dbt, and orchestration"],
+      [37, "Business case studies: the root-cause playbook"],
+      [38, "Three portfolio projects that get interviews"],
+      [39, "The SQL and Python interview"],
+      [40, "Resume, behavioural rounds, and your first 90 days"]
+    ]}
+  ]
+}
