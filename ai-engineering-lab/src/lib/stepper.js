@@ -27,6 +27,14 @@ export function formatHash({ id, step = null, break: broken = null, knobs = {} }
   return `#${id}${query ? `?${query}` : ""}`;
 }
 
+/** The value an action button moves a knob to: the next count or option, then round again. */
+export function nextValue(knob, current) {
+  if (knob.type === "count") return current >= knob.max ? 0 : current + 1;
+  if (knob.type === "toggle") return !current;
+  const at = knob.options.findIndex((o) => o.value === current);
+  return knob.options[(at + 1) % knob.options.length].value;
+}
+
 /** Every knob of the sim, in order, with bad or missing values replaced by the default. */
 export function resolveKnobs(def, raw = {}) {
   const out = {};
@@ -39,6 +47,9 @@ export function resolveKnobs(def, raw = {}) {
         const n = Number(value);
         const steps = (n - knob.min) / (knob.step || 1); // must land on a slider stop
         if (value !== "" && n >= knob.min && n <= knob.max && Math.abs(steps - Math.round(steps)) < 1e-9) good = n;
+      } else if (knob.type === "count") {
+        const n = Number(value);
+        if (Number.isInteger(n) && n >= 0 && n <= knob.max) good = n;
       } else if (knob.type === "text") good = String(value).slice(0, knob.maxLength || 120);
       else if (knob.type === "toggle" && ["true", "false"].includes(String(value))) good = String(value) === "true";
     }
@@ -155,7 +166,20 @@ export async function mountSim(section, def, { store } = {}) {
 
   const settings = el("details", { class: "sim-settings" }, h("summary", {}, "Settings for this simulation"));
   const knobBox = el("div", { class: "knobs" });
-  for (const knob of def.knobs || []) knobBox.append(knobControl(knob));
+  // A "count" knob has no control of its own: a step's action button moves it.
+  for (const knob of def.knobs || []) if (knob.type !== "count") knobBox.append(knobControl(knob));
+
+  // Buttons under the picture, shown on the step that lists them in `actions`.
+  const actionBox = el("div", { class: "sim-actions" });
+  const actions = def.steps.flatMap((step) => (step.actions || []).map((action) => {
+    const button = el("button", { hidden: true });
+    button.addEventListener("click", () => {
+      const knob = def.knobs.find((k) => k.id === action.knob);
+      change(knob, nextValue(knob, knobs[knob.id]), () => `${button.textContent}: done.`);
+    });
+    actionBox.append(button);
+    return { step: step.id, button, action };
+  }));
   settings.append(knobBox);
 
   const tabs = el("div", { class: "sim-tabs" });
@@ -163,7 +187,7 @@ export async function mountSim(section, def, { store } = {}) {
   const side = el("div", { class: "sim-card" });
   side.append(tabs, card);
   const left = el("div", {});
-  left.append(visual, playButton);
+  left.append(visual, playButton, actionBox);
   const body = el("div", { class: "sim-body" });
   body.append(left, side);
   const bar = el("div", { class: "sim-bar", role: "group", "aria-label": "Steps" });
@@ -213,15 +237,21 @@ export async function mountSim(section, def, { store } = {}) {
 
   function turn(knob, input, label) {
     const value = input.type === "checkbox" ? input.checked : input.value;
+    change(knob, value, () => {
+      const shown = knob.type === "toggle" ? (knobs[knob.id] ? "on" : "off")
+        : knob.type === "select" ? input.selectedOptions[0].textContent : knobs[knob.id];
+      return `${label.textContent} is now ${shown}.`;
+    });
+  }
+
+  function change(knob, value, message) {
     const before = snapshot();
     stop();
     closeAsk();
     knobs = resolveKnobs(def, { ...knobs, [knob.id]: value });
     broken = null;
     render();
-    const shown = knob.type === "toggle" ? (knobs[knob.id] ? "on" : "off")
-      : knob.type === "select" ? input.selectedOptions[0].textContent : knobs[knob.id];
-    live.textContent = `${label.textContent} is now ${shown}. ` +
+    live.textContent = `${message()} ` +
       (before === snapshot() ? "This step looks the same; other steps may differ." : "This step changed.");
     writeHash();
   }
@@ -268,6 +298,10 @@ export async function mountSim(section, def, { store } = {}) {
     next.setAttribute("aria-disabled", String(last));
     done.hidden = !last;
     playButton.hidden = !step.play || asTable || !motionAllowed();
+    for (const { step: id, button, action } of actions) {
+      button.hidden = id !== step.id;
+      button.textContent = typeof action.label === "function" ? action.label(knobs) : action.label;
+    }
   }
 
   function announce() {
