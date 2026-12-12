@@ -1,0 +1,7 @@
+{
+  "sentences": {
+    "cat": "The cat sat on the mat and the cat saw a bird on the wall",
+    "exam": "The exam is on Monday and the exam hall opens at nine so the exam starts on time"
+  },
+  "small": ["a", "an", "and", "at", "is", "on", "so", "the"]
+}

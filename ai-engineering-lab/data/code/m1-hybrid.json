@@ -1,0 +1,23 @@
+{
+  "keyword": {
+    "title": "Keyword search with BM25",
+    "lang": "python",
+    "requires": "pip install rank_bm25  # 0.2.2",
+    "code": "import re\nfrom rank_bm25 import BM25Okapi\n\ndef tokens(text):\n    return re.findall(r\"[a-z0-9-]+\", text.lower())\n\nchunks = [\n    \"E-4012: SIM not provisioned yet; restart your phone.\",\n    \"Lost your phone? Block your SIM in the app.\",\n    \"Unused data rolls over for one month.\",\n]\nbm25 = BM25Okapi([tokens(c) for c in chunks])\nscores = bm25.get_scores(tokens(\"My phone shows E-4012\"))\nprint(scores.argsort()[::-1])  # best chunk first",
+    "notes": "Tokenise the question the same way as the documents. Keep codes such as E-4012 in one piece."
+  },
+  "fuse": {
+    "title": "Reciprocal rank fusion",
+    "lang": "python",
+    "requires": "Python 3.10+ standard library",
+    "code": "def rrf(rankings, k=60):\n    scores = {}\n    for ranking in rankings:\n        for rank, item in enumerate(ranking, 1):\n            scores[item] = scores.get(item, 0) + 1 / (k + rank)\n    return sorted(scores, key=scores.get, reverse=True)\n\nvector = [\"d04\", \"d11\", \"d08\"]\nkeyword = [\"d08\", \"d06\", \"d04\"]\nprint(rrf([vector, keyword]))  # ['d04', 'd08', 'd11', 'd06']",
+    "notes": "Many vector databases offer hybrid search built in; the idea is the same."
+  },
+  "rerank": {
+    "title": "Reranking with a cross-encoder",
+    "lang": "python",
+    "requires": "pip install sentence-transformers  # 3.x or newer",
+    "code": "from sentence_transformers import CrossEncoder\n\nmodel = CrossEncoder(\"cross-encoder/ms-marco-MiniLM-L-6-v2\")\nquestion = \"My phone shows E-4012. What do I do?\"\ncandidates = [\n    \"Lost your phone? Block your SIM in the app.\",\n    \"E-4012: SIM not provisioned yet; restart your phone.\",\n]\nscores = model.predict([(question, text) for text in candidates])\nranked = sorted(zip(scores, candidates), reverse=True)\nprint(ranked[0][1])",
+    "notes": "This model returns raw scores, not values from 0 to 1. Only the order matters here."
+  }
+}

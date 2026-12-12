@@ -1,0 +1,13 @@
+[
+  {
+    "id": "demo-q01",
+    "page": "about",
+    "level": "basic",
+    "q": "Demo question: why does this lab simulate model outputs?",
+    "short": "So the same input always gives the same output, with no API keys and no network calls.",
+    "points": ["Results are repeatable", "Nothing is sent to a model provider"],
+    "followups": [{"q": "What does that hide?", "a": "Real models vary between runs and fail in messier ways."}],
+    "mistake": "Saying the simulations behave exactly like real models. They are simplified on purpose.",
+    "sim": "demo?step=1"
+  }
+]

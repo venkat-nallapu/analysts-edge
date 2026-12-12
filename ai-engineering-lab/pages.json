@@ -1,0 +1,50 @@
+{"modules": [
+ {"id": "home", "pages": [
+   {"slug": "index", "nav": "Home", "status": "ready"}
+ ]},
+ {"id": "m0", "title": "M0 Foundations", "pages": [
+   {"slug": "m0-foundations", "nav": "0.1 Tokens, probabilities and context", "status": "draft"},
+   {"slug": "m0-inference", "nav": "0.2 Inference under the hood", "status": "draft"},
+   {"slug": "m0-practice", "nav": "M0 Practice", "status": "draft"}
+ ]},
+ {"id": "m1", "title": "M1 RAG", "pages": [
+   {"slug": "m1-rag-indexing", "nav": "1.1 Indexing: chunks and embeddings", "status": "ready"},
+   {"slug": "m1-rag-query", "nav": "1.2 Answering a question", "status": "ready"},
+   {"slug": "m1-rag-advanced", "nav": "1.3 Hybrid search and reranking", "status": "ready"},
+   {"slug": "m1-practice", "nav": "M1 Practice: code it and build it", "status": "ready"}
+ ]},
+ {"id": "m2", "title": "M2 Fine-tuning", "pages": [
+   {"slug": "m2-ft-when", "nav": "2.1 Prompt, RAG or fine-tune?", "status": "draft"},
+   {"slug": "m2-ft-data", "nav": "2.2 Training data and chat templates", "status": "draft"},
+   {"slug": "m2-ft-training", "nav": "2.3 The training loop", "status": "draft"},
+   {"slug": "m2-ft-lora", "nav": "2.4 LoRA, QLoRA and memory", "status": "draft"},
+   {"slug": "m2-ft-rl", "nav": "2.5 Preference and RL tuning", "status": "draft"},
+   {"slug": "m2-practice", "nav": "M2 Practice: code it and build it", "status": "draft"}
+ ]},
+ {"id": "m3", "title": "M3 Agents", "pages": [
+   {"slug": "m3-agent-loop", "nav": "3.1 The agent loop", "status": "draft"},
+   {"slug": "m3-agent-tools", "nav": "3.2 Tool calling and MCP", "status": "draft"},
+   {"slug": "m3-agent-patterns", "nav": "3.3 Orchestration patterns", "status": "draft"},
+   {"slug": "m3-practice", "nav": "M3 Practice: code it and build it", "status": "draft"}
+ ]},
+ {"id": "m4", "title": "M4 Harness engineering", "pages": [
+   {"slug": "m4-harness-anatomy", "nav": "4.1 Anatomy of a model call (context engineering)", "status": "draft"},
+   {"slug": "m4-harness-memory", "nav": "4.2 Memory, compaction and truncation", "status": "draft"},
+   {"slug": "m4-harness-runtime", "nav": "4.3 Runtime guards: limits, permissions, sandbox, hooks", "status": "draft"},
+   {"slug": "m4-harness-outputs", "nav": "4.4 Structured output, validation and retries", "status": "draft"},
+   {"slug": "m4-harness-evals", "nav": "4.5 Evaluation harnesses", "status": "draft"},
+   {"slug": "m4-harness-tracing", "nav": "4.6 Tracing and observability", "status": "draft"},
+   {"slug": "m4-harness-cost", "nav": "4.7 Cost and latency levers", "status": "draft"},
+   {"slug": "m4-practice", "nav": "M4 Practice: code it and build it", "status": "draft"}
+ ]},
+ {"id": "m5", "title": "M5 Where it breaks", "pages": [
+   {"slug": "m5-failure-atlas", "nav": "Failure atlas", "status": "draft"},
+   {"slug": "m5-incidents", "nav": "Incident drills", "status": "draft"}
+ ]},
+ {"id": "prep", "title": "Prep", "pages": [
+   {"slug": "interview", "nav": "Interview practice", "status": "ready"},
+   {"slug": "flashcards", "nav": "Flashcards", "status": "ready"},
+   {"slug": "glossary", "nav": "Glossary", "status": "ready"},
+   {"slug": "about", "nav": "About this lab", "status": "ready"}
+ ]}
+]}

@@ -1,0 +1,16 @@
+{
+  "split": {
+    "title": "Splitting text into words",
+    "lang": "python",
+    "requires": "Python 3.12 standard library",
+    "code": "import re\n\ntext = 'The cat sat on the mat'\nwords = re.findall(r'[a-z]+', text.lower())\nprint(words)",
+    "notes": "Real tokenizers split text into subword pieces, not whole words."
+  },
+  "count": {
+    "title": "Counting words",
+    "lang": "python",
+    "requires": "Python 3.12 standard library",
+    "code": "from collections import Counter\n\ncounts = Counter(['the', 'cat', 'sat', 'on', 'the', 'mat'])\nprint(counts.most_common(3))",
+    "notes": "Counter keeps the order of first appearance when two counts are equal."
+  }
+}

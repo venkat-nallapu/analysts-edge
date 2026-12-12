@@ -1,0 +1,23 @@
+{
+  "chunks": {
+    "title": "Splitting text into chunks on sentences",
+    "lang": "python",
+    "requires": "Python 3.10+ standard library",
+    "code": "import re\n\ndef chunk(text, size=800):\n    sentences = re.split(r\"(?<=[.!?])\\s+\", text.strip())\n    chunks, current = [], \"\"\n    for sentence in sentences:\n        if current and len(current) + len(sentence) + 1 > size:\n            chunks.append(current)\n            current = sentence\n        else:\n            current = f\"{current} {sentence}\".strip()\n    if current:\n        chunks.append(current)\n    return chunks\n\ndoc = \"Refunds are open for 14 days. Keep your order number. \" * 20\nprint(len(chunk(doc, 200)))",
+    "notes": "Production splitters also respect headings and tables, and count tokens rather than characters. A sentence longer than the size stays whole here."
+  },
+  "embed": {
+    "title": "Embedding chunks with sentence-transformers",
+    "lang": "python",
+    "requires": "pip install sentence-transformers  # 3.x or newer",
+    "code": "from sentence_transformers import SentenceTransformer\n\nmodel = SentenceTransformer(\"all-MiniLM-L6-v2\")\nchunks = [\n    \"You can get a refund within 14 days of purchase.\",\n    \"Unused data rolls over for one month.\",\n]\nvectors = model.encode(chunks, normalize_embeddings=True)\nprint(vectors.shape)  # (2, 384)",
+    "notes": "Real embeddings have hundreds of unlabelled dimensions. The model is downloaded the first time."
+  },
+  "store": {
+    "title": "Storing chunks and metadata in Chroma",
+    "lang": "python",
+    "requires": "pip install chromadb  # 0.5 or newer",
+    "code": "import chromadb\n\ndb = chromadb.PersistentClient(path=\"./index\")\nhelp_centre = db.get_or_create_collection(\"help\")\n\nhelp_centre.upsert(\n    ids=[\"d01-c1\", \"d05-c1\"],\n    documents=[\"Refunds within 14 days.\", \"Plus costs 399.\"],\n    metadatas=[\n        {\"source\": \"help-centre\", \"updated\": 20260512},\n        {\"source\": \"help-centre\", \"updated\": 20250110},\n    ],\n)\nprint(help_centre.count())  # 2",
+    "notes": "Chroma embeds documents with a small default model if you pass no vectors. Dates are stored as numbers so they can be filtered with greater-than."
+  }
+}

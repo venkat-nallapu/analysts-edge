@@ -1,0 +1,378 @@
+[
+  {
+    "id": "m1-q01",
+    "page": "m1-rag-query",
+    "level": "basic",
+    "q": "What is RAG, and why use it instead of fine-tuning to add knowledge?",
+    "short": "Retrieval-augmented generation fetches relevant text at question time and gives it to the model with the question. For knowledge it usually beats fine-tuning, because you update a document instead of retraining. You can also cite sources and control who sees what.",
+    "points": [
+      "Knowledge stays fresh: change the index, not the model",
+      "Answers can cite their sources",
+      "Access control can be applied per document",
+      "Fine-tuning is better for behaviour and format than for facts"
+    ],
+    "followups": [
+      {
+        "q": "Can you use both?",
+        "a": "Yes. Fine-tune for style or format, and use RAG for facts that change."
+      },
+      {
+        "q": "Why not paste every document into the prompt?",
+        "a": "It costs more on every call, may not fit, and buries the relevant lines. For a small, stable set it can be reasonable."
+      }
+    ],
+    "mistake": "Saying RAG stops hallucination. It lowers it, but the model can still misread or ignore the context.",
+    "sim": "m1-query?step=1"
+  },
+  {
+    "id": "m1-q02",
+    "page": "m1-rag-query",
+    "level": "basic",
+    "q": "Walk me through a RAG pipeline from end to end.",
+    "short": "Offline, I extract text, chunk it, embed each chunk and store it with metadata. At question time I embed the question, retrieve the top chunks and optionally rerank them. I build a prompt with instructions, chunks and question, and the model answers with citations.",
+    "points": [
+      "Separates the indexing path from the query path",
+      "Same embedding model for chunks and questions",
+      "Mentions metadata, top-k and optional reranking",
+      "Ends with citations and evaluation"
+    ],
+    "followups": [
+      {
+        "q": "Which steps run on every question?",
+        "a": "Embedding the question, search, reranking, prompt building and generation."
+      },
+      {
+        "q": "Where does latency mostly go?",
+        "a": "Usually generation, then reranking. Measure each step with traces."
+      }
+    ],
+    "mistake": "Jumping from 'vector database' to 'the LLM answers' without chunking, prompt building or evaluation.",
+    "sim": "m1-query?step=5"
+  },
+  {
+    "id": "m1-q03",
+    "page": "m1-rag-indexing",
+    "level": "intermediate",
+    "q": "How do you choose a chunk size?",
+    "short": "It is a trade-off between precision and context. I start around 200–500 tokens with some overlap, split on structure such as headings and sentences, and tune with retrieval tests. The right size depends on the documents and the questions.",
+    "points": [
+      "Small chunks match precisely but lose conditions",
+      "Large chunks keep context but blur the embedding and waste tokens",
+      "Split on structure before splitting on length",
+      "Tune with a golden question set, using recall at k"
+    ],
+    "followups": [
+      {
+        "q": "Does overlap fix split facts?",
+        "a": "It helps at boundaries, but it cannot join sentences that are far apart."
+      },
+      {
+        "q": "What about tables?",
+        "a": "Keep a table with its heading, or turn each row into a sentence with the column names."
+      }
+    ],
+    "mistake": "Quoting one number as best for every system, with no way to test it.",
+    "sim": "m1-chunking?step=2"
+  },
+  {
+    "id": "m1-q04",
+    "page": "m1-rag-advanced",
+    "level": "intermediate",
+    "q": "What is hybrid search, and when does it help?",
+    "short": "It runs keyword search, such as BM25, alongside embedding search and merges the two lists. Reciprocal rank fusion is a common way to merge them. It helps with exact terms, error codes, product names and rare words that embeddings blur.",
+    "points": [
+      "BM25 catches exact and rare terms",
+      "Embeddings catch the same meaning in other words",
+      "RRF merges by rank, so score scales need not match",
+      "It should be measured, not assumed to help"
+    ],
+    "followups": [
+      {
+        "q": "Write the RRF formula.",
+        "a": "Sum 1 / (k + rank) over the lists, often with k = 60."
+      },
+      {
+        "q": "When might hybrid be worse?",
+        "a": "When common words in the question drag in irrelevant chunks ahead of good semantic matches."
+      }
+    ],
+    "mistake": "Saying vector search replaces keyword search.",
+    "sim": "m1-hybrid?step=3"
+  },
+  {
+    "id": "m1-q05",
+    "page": "m1-rag-advanced",
+    "level": "intermediate",
+    "q": "What does a reranker do, and what does it cost?",
+    "short": "A reranker, usually a cross-encoder, reads the question and one chunk together and scores how well they match. It is more accurate than comparing two separate vectors. It runs once per pair, so it adds latency and I only rerank the top few dozen.",
+    "points": [
+      "Two stages: cheap retrieval, then careful reordering",
+      "Cross-encoder against bi-encoder",
+      "Cost grows with the number of candidates",
+      "It cannot recover a chunk retrieval never returned"
+    ],
+    "followups": [
+      {
+        "q": "How many candidates would you rerank?",
+        "a": "Start with 20 to 100, then pick the smallest number that keeps recall on your test set."
+      },
+      {
+        "q": "How would you cut the delay?",
+        "a": "Fewer candidates, shorter chunks, a smaller model, batching on a GPU, or caching frequent queries."
+      }
+    ],
+    "mistake": "Proposing to run the cross-encoder over the whole collection.",
+    "sim": "m1-hybrid?step=4"
+  },
+  {
+    "id": "m1-q06",
+    "page": "m1-rag-query",
+    "level": "intermediate",
+    "q": "How do you evaluate a RAG system?",
+    "short": "I evaluate retrieval and generation separately. For retrieval I use recall at k or MRR on a golden question set. For generation I check faithfulness to the context and relevance to the question, often with a model judge that I compare with human grades.",
+    "points": [
+      "Retrieval metrics: recall at k, MRR",
+      "Generation metrics: faithfulness, answer relevance",
+      "A golden set that includes questions with no answer",
+      "Judge models need calibration against people"
+    ],
+    "followups": [
+      {
+        "q": "What is MRR?",
+        "a": "Mean reciprocal rank: the average of 1 divided by the rank of the first relevant result."
+      },
+      {
+        "q": "Where do test questions come from?",
+        "a": "Real user questions, support tickets and every bug you find."
+      }
+    ],
+    "mistake": "Reporting one overall 'accuracy' that cannot say whether search or generation failed.",
+    "sim": "m1-query?step=7"
+  },
+  {
+    "id": "m1-q07",
+    "page": "m1-rag-query",
+    "level": "debugging",
+    "q": "Your RAG bot answers confidently with wrong information. How do you debug it?",
+    "short": "I open the trace and check retrieval first: was the right chunk fetched and did it reach the prompt? If not, I look at chunking, filters and ranking. If it did, I check the source itself, then the instructions and the generation.",
+    "points": [
+      "Check retrieval before touching the prompt",
+      "Check truncation: retrieved is not the same as included",
+      "Check for stale or conflicting sources",
+      "Add the failing case to the test set"
+    ],
+    "followups": [
+      {
+        "q": "The right chunk was in the prompt. What next?",
+        "a": "Look for conflicting chunks, unclear instructions, or a model that ignored the context."
+      },
+      {
+        "q": "How do you stop it happening again?",
+        "a": "Keep it as a regression test and monitor similar questions."
+      }
+    ],
+    "mistake": "Changing the prompt or model first, without looking at what was retrieved.",
+    "sim": "m1-query?step=4"
+  },
+  {
+    "id": "m1-q08",
+    "page": "m1-rag-indexing",
+    "level": "intermediate",
+    "q": "How do you handle documents that change?",
+    "short": "I re-index only what changed, using a document id and a version or content hash. Old chunks are deleted or marked, and each chunk keeps an updated date. At query time I filter to current versions.",
+    "points": [
+      "Incremental indexing keyed by document id",
+      "Delete old chunks, or they keep being retrieved",
+      "Store dates and versions as metadata",
+      "Test questions about things that recently changed"
+    ],
+    "followups": [
+      {
+        "q": "How would you detect a change?",
+        "a": "Source system events, last-modified times or a hash of the text."
+      },
+      {
+        "q": "What if you change the embedding model?",
+        "a": "Re-embed everything into a new index and switch over after testing."
+      }
+    ],
+    "mistake": "Only adding new chunks and leaving the old ones in the index.",
+    "sim": "m1-chunking?step=3"
+  },
+  {
+    "id": "m1-q09",
+    "page": "m1-rag-query",
+    "level": "intermediate",
+    "q": "What is prompt injection in RAG, and how do you defend against it?",
+    "short": "It is text inside a retrieved document that the model treats as an instruction. I label retrieved text as data, restrict untrusted sources, give the model the fewest permissions and check outputs. These lower the risk, but there is no complete fix.",
+    "points": [
+      "Retrieved content and instructions share one input",
+      "Delimit and label context as data",
+      "Least-privilege tools and confirmation for actions",
+      "Filter sources and check outputs"
+    ],
+    "followups": [
+      {
+        "q": "Is a system prompt warning enough?",
+        "a": "No. It helps, but attackers can often get around it."
+      },
+      {
+        "q": "Why is this worse with tools?",
+        "a": "A hijacked model can act, for example send data or spend money, not only say something wrong."
+      }
+    ],
+    "mistake": "Claiming that one sentence in the system prompt solves it.",
+    "sim": "m1-query?step=6&break=injection"
+  },
+  {
+    "id": "m1-q10",
+    "page": "m1-rag-query",
+    "level": "intermediate",
+    "q": "What is 'lost in the middle'?",
+    "short": "Models can use information at the start and end of a long context better than information in the middle. So I send fewer, better chunks and place the strongest ones at the start or end. The size of the effect varies by model.",
+    "points": [
+      "Position in the context can affect use",
+      "More chunks is not automatically better",
+      "Rerank and put the best first or last",
+      "Measure on your own model"
+    ],
+    "followups": [
+      {
+        "q": "Do long context windows make RAG unnecessary?",
+        "a": "Not by themselves. Cost, latency, freshness and access control still favour retrieval."
+      },
+      {
+        "q": "How would you test for it?",
+        "a": "Move the answer-bearing chunk to different positions and compare accuracy."
+      }
+    ],
+    "mistake": "Assuming that anything inside the context window is used equally well.",
+    "sim": "m1-query?step=5"
+  },
+  {
+    "id": "m1-q11",
+    "page": "m1-rag-indexing",
+    "level": "design",
+    "q": "Design a RAG assistant over 50,000 internal PDFs with access control.",
+    "short": "I would build an ingestion pipeline with text extraction, OCR and table handling, then chunk, embed and index with metadata including who may read each document. At query time I filter by the user's permissions before ranking. Then hybrid search, reranking, cited answers, evaluation and monitoring.",
+    "points": [
+      "Parsing quality: scans, tables, headers",
+      "Permissions stored with chunks and enforced at query time",
+      "Incremental re-indexing and deletion",
+      "Hybrid search plus reranking",
+      "Golden set, monitoring, feedback and cost"
+    ],
+    "followups": [
+      {
+        "q": "Why filter before ranking, not after?",
+        "a": "Filtering afterwards can leave too few results, and a mistake can leak restricted text into the prompt."
+      },
+      {
+        "q": "What if permissions change?",
+        "a": "Sync them from the source system quickly, or check them again at query time."
+      }
+    ],
+    "mistake": "Relying on the prompt to tell the model which documents the user may not see.",
+    "sim": "m1-chunking?step=3"
+  },
+  {
+    "id": "m1-q12",
+    "page": "m1-rag-advanced",
+    "level": "intermediate",
+    "q": "When does RAG fail, so that you need something else?",
+    "short": "RAG fetches a few passages, so it struggles when the answer needs all of them, such as counting or comparing across thousands of records. For that I use a database query or a tool. To change how the model behaves, I change the prompt or fine-tune.",
+    "points": [
+      "Aggregation and counting need SQL or tools",
+      "Reasoning over a whole corpus needs other methods",
+      "Behaviour and format are not retrieval problems",
+      "Missing source data cannot be retrieved"
+    ],
+    "followups": [
+      {
+        "q": "How would you route such questions?",
+        "a": "Classify the question and send it to search, SQL or a tool."
+      },
+      {
+        "q": "What about summarising a whole report?",
+        "a": "If it fits the context, give it all. Otherwise summarise section by section."
+      }
+    ],
+    "mistake": "Treating a bigger top-k as the fix for questions that need every record.",
+    "sim": "m1-hybrid?step=5"
+  },
+  {
+    "id": "m1-q13",
+    "page": "m1-rag-advanced",
+    "level": "intermediate",
+    "q": "What is agentic RAG?",
+    "short": "The model decides when to search, what to search for and whether to search again. It can rewrite a vague question or follow a lead across several steps. That helps multi-step questions, but costs more calls and needs limits.",
+    "points": [
+      "Retrieval becomes a tool the model calls",
+      "Query rewriting and repeated search",
+      "Higher latency and cost",
+      "Needs step limits and tracing"
+    ],
+    "followups": [
+      {
+        "q": "When is it not worth it?",
+        "a": "For simple lookups where one search already finds the answer."
+      },
+      {
+        "q": "What new failure does it add?",
+        "a": "Loops of near-identical searches, or drifting away from the question."
+      }
+    ],
+    "mistake": "Describing it as simply retrieving more chunks.",
+    "sim": "m1-hybrid?step=1"
+  },
+  {
+    "id": "m1-q14",
+    "page": "m1-rag-indexing",
+    "level": "basic",
+    "q": "What is an embedding, and how do you compare two of them?",
+    "short": "An embedding is a list of numbers that stands for the meaning of a text, produced by an embedding model. Texts with similar meaning get nearby vectors. Cosine similarity, the cosine of the angle between two vectors, is the usual comparison.",
+    "points": [
+      "Produced by a trained encoder model",
+      "Similar meaning gives similar direction",
+      "Cosine similarity, or dot product on unit vectors",
+      "Chunks and questions must use the same model"
+    ],
+    "followups": [
+      {
+        "q": "What can embeddings miss?",
+        "a": "Exact codes, rare names, numbers and sometimes negation."
+      },
+      {
+        "q": "How does search stay fast?",
+        "a": "An approximate nearest-neighbour index such as HNSW."
+      }
+    ],
+    "mistake": "Calling an embedding a compressed copy of the text that can be read back word for word.",
+    "sim": "m1-chunking?step=4"
+  },
+  {
+    "id": "m1-q15",
+    "page": "m1-rag-advanced",
+    "level": "debugging",
+    "q": "Users say search fails when they type an error code. What do you do?",
+    "short": "I reproduce it and check where the right chunk ranks. Embeddings often barely distinguish codes, so I add keyword search, fuse the two lists and keep codes as single tokens. Then I add code queries to the test set.",
+    "points": [
+      "Look at the ranking before changing anything",
+      "Embeddings handle identifiers poorly",
+      "Keyword or hybrid search, with careful tokenising",
+      "Regression tests with real codes"
+    ],
+    "followups": [
+      {
+        "q": "The tokenizer splits E-4012 into two words. Does it matter?",
+        "a": "Yes. The parts can match unrelated text, so keep the code whole."
+      },
+      {
+        "q": "Could a metadata field help?",
+        "a": "Yes. Extract codes at indexing time and filter or boost on an exact match."
+      }
+    ],
+    "mistake": "Switching to a bigger embedding model and hoping.",
+    "sim": "m1-hybrid?break=exact-codes"
+  }
+]
