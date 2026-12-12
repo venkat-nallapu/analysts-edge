@@ -203,7 +203,10 @@ def main():
 
     written = {c["n"] for c in index}
     home = [f"<h1>{html.escape(BOOK['title'])}</h1><p class='meta'>{html.escape(BOOK['subtitle'])}</p><p id='continue' hidden></p>",
-            f"<p>{len(chapters)} chapters · {len(BOOK['parts'])} parts · {len(written)} written so far</p>"]
+            f"<p>{len(chapters)} chapters · {len(BOOK['parts'])} parts · {len(written)} written so far</p>",
+            '<aside class="lab"><p><strong>New: AI Engineering Lab.</strong> Step through RAG, agents and '
+            'inference with interactive simulations, plus interview practice.</p>'
+            '<a href="lab/index.html">Open the Lab →</a></aside>']
     for part in BOOK["parts"]:
         ns = ",".join(str(n) for n, _ in part["chapters"])
         home.append(f"<h2>{html.escape(part['title'])} <small data-part='{ns}'></small></h2><ul class='toc'>")
