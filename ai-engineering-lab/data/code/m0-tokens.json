@@ -1,0 +1,16 @@
+{
+ "split": {
+  "title": "Splitting text with a real tokenizer",
+  "lang": "python",
+  "requires": "pip install tiktoken  # 0.7 or newer",
+  "code": "import tiktoken\n\nenc = tiktoken.get_encoding(\"o200k_base\")\nids = enc.encode(\"Refunds take 5–7 working days.\")\nprint(ids)\nfor i in ids:\n    # a token can be only part of a character, so look at its bytes\n    print(i, enc.decode_single_token_bytes(i))",
+  "notes": "The pieces and ids differ from this lab's toy ones. Other model families use other tokenizers."
+ },
+ "count": {
+  "title": "Counting tokens in two languages",
+  "lang": "python",
+  "requires": "pip install tiktoken  # 0.7 or newer",
+  "code": "import tiktoken\n\nenc = tiktoken.get_encoding(\"o200k_base\")\nfor text in [\"My recharge did not go through\", \"मेरा रिचार्ज नहीं हुआ\"]:\n    n = len(enc.encode(text))\n    print(f\"{n} tokens, {len(text)} characters, {len(text) / n:.1f} per token\")",
+  "notes": "Count with the tokenizer of the model you will call. The provider's usage figures are what you are billed for."
+ }
+}

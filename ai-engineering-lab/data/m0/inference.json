@@ -1,0 +1,14 @@
+{
+  "model": {"name": "a 7B model with grouped-query attention, like Mistral 7B", "layers": 32, "kvHeads": 8, "headSize": 128},
+  "kvBytesPerValue": {"fp16": 2, "int8": 1, "int4": 0.5},
+  "weightsGB": {"fp16": 14, "int8": 7, "int4": 3.5},
+  "decodeSpeedup": {"fp16": 1, "int8": 1.6, "int4": 2.2},
+  "qualityScore": {"fp16": 90, "int8": 89, "int4": 86},
+  "prefillTokensPerSecond": 5000,
+  "outputTokens": 200,
+  "batching": [
+    {"users": 1, "totalTokensPerSecond": 40},
+    {"users": 8, "totalTokensPerSecond": 250},
+    {"users": 32, "totalTokensPerSecond": 700}
+  ]
+}

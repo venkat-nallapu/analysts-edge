@@ -110,3 +110,34 @@ Sign-off: M1 content is accurate for interview use. Signed off 2026-12-12.
 3. Headless Chromium: all 9 pages load with no console errors at 360 px, the query page also at 1280 px, the injection break in dark mode, and a deep link opens the right step.
 4. Fixed: the "💬 Customer" label showed an empty box without an emoji font; it is now plain text, "Customer asks".
 5. Known gaps: the About page still shows the A2/A4 demo sims until G3; there is no screen reader, real phone, Firefox or Safari check; on Home, the module's page list is indented a lot inside its card (cosmetic).
+
+## Milestone C (C1, C2 and the build part of C3)
+
+### C1 0.1 Tokens, sampling, context (2026-12-12)
+1. Built: tokens.js, three sims (m0-tokens, m0-sampling, m0-context), code snippets, content/m0-foundations.md, tokens.test.mjs.
+2. Outside the Files column: a `count` knob type and step `actions` buttons in stepper.js ("Sample again", "Add 10 turns", summarise/truncate), and one style rule.
+3. Choices: token pieces are typed text, a space shows as a dot; top-p defaults to 0.9; a chat turn is 150 tokens so one "Add 10 turns" overflows.
+4. No Break it section on 0.1: the plan gives these sims no scenarios.
+5. Checked: render tests; headless Chromium at desktop and 360 px. Hindi glyphs were not checked: this machine has no Devanagari font.
+
+### C2 0.2 Inference (2026-12-12)
+1. Built: m0-inference sim (6 steps, 3 breaks), data/m0/inference.json, code snippets, content/m0-inference.md, inference.test.mjs.
+2. Choices: one precision setting covers weights and KV cache (int8 1 byte, int4 0.5); memory counts prompt plus 200 output tokens; no cache means earlier tokens are reprocessed at the prefill speed.
+3. Made up: quality scores 90/89/86; decode speed-ups and batch figures are the plan's illustrative ones.
+4. Break atlas ids infer-kv-oom, infer-no-kv-cache, infer-long-prompt need entries when failures.json is written.
+5. Checked: inference tests, all three breaks run and fixed in the browser.
+
+### C3 build part: M0 interview, cards, practice (2026-12-12)
+1. Built: data/interview/m0.json (10), 20 M0 flashcards, exercises m0_softmax_temp, m0_top_p, m0_cost_estimate, content/m0-practice.md.
+2. Outside the Files column: `:::interview` blocks on pages 0.1 (questions 1–6) and 0.2 (7–10).
+3. Not done: M0-ACC review and flip to ready (both run separately).
+4. Not verified: the walkthrough script ran only with stand-ins; transformers and tiktoken snippets were only syntax-checked.
+5. Checked: unittest runs 34 tests; hub lists 25 questions; M1 browser checks still pass.
+
+## C3 (rest) — M0-ACC accuracy review and finish (2026-12-12, Claude Opus 5.5)
+1. Reviewed: pages 0.1 and 0.2 (text, quizzes, summaries), 10 M0 interview answers, 20 M0 flashcards, inference.json, 9 code snippets, the practice page (peek.py walkthrough and profiler project).
+2. Verified numbers: Mistral 7B is 32 layers, 8 KV heads, head size 128 → 131,072 bytes per token at fp16; 4,000 tokens ≈ 0.52 GB, × 32 users ≈ 16.8 GB; weights 14 / 7 / 3.5 GB; 32 users at 700 tok/s total ≈ 22 tok/s each. Speed-ups, quality scores and batching figures are labelled illustrative.
+3. Ran the standard-library snippets (fit, kv_bytes_per_token, softmax, top_p); outputs are sensible. Checked the APIs of the others: tiktoken o200k_base and decode_single_token_bytes, OpenAI streaming, BitsAndBytesConfig nf4, SmolLM2-135M on HF, and Mistral-7B-Instruct-v0.3 being gated (the note says so).
+4. Fixed: the KV snippet claimed head size is read from the config; Mistral's config gives it as hidden_size / num_attention_heads (4096 / 32 = 128). The comment and note now say so.
+5. Marked ready: m0-foundations, m0-inference, m0-practice. Not verified: Devanagari rendering of the Hindi example (no Devanagari font on this machine; check on a real device). The failure-atlas entries infer-kv-oom, infer-no-kv-cache and infer-long-prompt are owed to G1.
+Sign-off: M0 content is accurate for interview use. Signed off 2026-12-12.

@@ -3,9 +3,9 @@
    {"slug": "index", "nav": "Home", "status": "ready"}
  ]},
  {"id": "m0", "title": "M0 Foundations", "pages": [
-   {"slug": "m0-foundations", "nav": "0.1 Tokens, probabilities and context", "status": "draft"},
-   {"slug": "m0-inference", "nav": "0.2 Inference under the hood", "status": "draft"},
-   {"slug": "m0-practice", "nav": "M0 Practice", "status": "draft"}
+   {"slug": "m0-foundations", "nav": "0.1 Tokens, probabilities and context", "status": "ready"},
+   {"slug": "m0-inference", "nav": "0.2 Inference under the hood", "status": "ready"},
+   {"slug": "m0-practice", "nav": "M0 Practice", "status": "ready"}
  ]},
  {"id": "m1", "title": "M1 RAG", "pages": [
    {"slug": "m1-rag-indexing", "nav": "1.1 Indexing: chunks and embeddings", "status": "ready"},
