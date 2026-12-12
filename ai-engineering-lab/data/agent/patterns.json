@@ -1,0 +1,646 @@
+{
+ "task": "Write a one-page comparison of three laptops for a student under ₹70,000.",
+ "patterns": {
+  "single": {
+   "title": "Single agent with tools",
+   "quality": 8,
+   "nodes": [
+    {
+     "id": "agent",
+     "label": "Agent",
+     "x": 170,
+     "y": 40
+    },
+    {
+     "id": "tools",
+     "label": "Search tool",
+     "x": 170,
+     "y": 130
+    }
+   ],
+   "edges": [
+    [
+     "agent",
+     "tools"
+    ],
+    [
+     "tools",
+     "agent"
+    ]
+   ],
+   "calls": [
+    {
+     "node": "agent",
+     "start_ms": 0,
+     "end_ms": 3000,
+     "tokens": 1500
+    },
+    {
+     "node": "agent",
+     "start_ms": 3500,
+     "end_ms": 7000,
+     "tokens": 2000
+    },
+    {
+     "node": "agent",
+     "start_ms": 7500,
+     "end_ms": 12000,
+     "tokens": 2500
+    }
+   ],
+   "rules": [
+    "The task fits one context window.",
+    "The steps are not known in advance.",
+    "Start here and add parts only when tests show you need them."
+   ]
+  },
+  "chain": {
+   "title": "Prompt chain",
+   "quality": 7.5,
+   "nodes": [
+    {
+     "id": "outline",
+     "label": "Outline",
+     "x": 58,
+     "y": 70
+    },
+    {
+     "id": "draft",
+     "label": "Draft",
+     "x": 170,
+     "y": 70
+    },
+    {
+     "id": "edit",
+     "label": "Edit",
+     "x": 282,
+     "y": 70
+    }
+   ],
+   "edges": [
+    [
+     "outline",
+     "draft"
+    ],
+    [
+     "draft",
+     "edit"
+    ]
+   ],
+   "calls": [
+    {
+     "node": "outline",
+     "start_ms": 0,
+     "end_ms": 3000,
+     "tokens": 1000
+    },
+    {
+     "node": "draft",
+     "start_ms": 3000,
+     "end_ms": 10000,
+     "tokens": 3500
+    },
+    {
+     "node": "edit",
+     "start_ms": 10000,
+     "end_ms": 15000,
+     "tokens": 3000
+    }
+   ],
+   "rules": [
+    "The steps are fixed and always the same.",
+    "You can check the output between steps.",
+    "Each step has a small, clear job."
+   ]
+  },
+  "router": {
+   "title": "Router",
+   "quality": 7.5,
+   "nodes": [
+    {
+     "id": "router",
+     "label": "Router",
+     "x": 170,
+     "y": 24
+    },
+    {
+     "id": "laptops",
+     "label": "Laptop expert",
+     "x": 70,
+     "y": 120
+    },
+    {
+     "id": "other",
+     "label": "Other expert",
+     "x": 270,
+     "y": 120
+    }
+   ],
+   "edges": [
+    [
+     "router",
+     "laptops"
+    ],
+    [
+     "router",
+     "other"
+    ]
+   ],
+   "calls": [
+    {
+     "node": "router",
+     "start_ms": 0,
+     "end_ms": 1000,
+     "tokens": 500
+    },
+    {
+     "node": "laptops",
+     "start_ms": 1000,
+     "end_ms": 8000,
+     "tokens": 3500
+    }
+   ],
+   "rules": [
+    "Requests fall into clearly different kinds.",
+    "Each kind needs its own prompt or model.",
+    "Test the router: a wrong route is a failure."
+   ]
+  },
+  "orchestrator": {
+   "title": "Orchestrator and workers",
+   "quality": 8,
+   "nodes": [
+    {
+     "id": "planner",
+     "label": "Planner",
+     "x": 170,
+     "y": 24
+    },
+    {
+     "id": "w1",
+     "label": "Laptop 1",
+     "x": 58,
+     "y": 100
+    },
+    {
+     "id": "w2",
+     "label": "Laptop 2",
+     "x": 170,
+     "y": 100
+    },
+    {
+     "id": "w3",
+     "label": "Laptop 3",
+     "x": 282,
+     "y": 100
+    },
+    {
+     "id": "writer",
+     "label": "Writer",
+     "x": 170,
+     "y": 176
+    }
+   ],
+   "edges": [
+    [
+     "planner",
+     "w1"
+    ],
+    [
+     "planner",
+     "w2"
+    ],
+    [
+     "planner",
+     "w3"
+    ],
+    [
+     "w1",
+     "writer"
+    ],
+    [
+     "w2",
+     "writer"
+    ],
+    [
+     "w3",
+     "writer"
+    ]
+   ],
+   "calls": [
+    {
+     "node": "planner",
+     "start_ms": 0,
+     "end_ms": 2000,
+     "tokens": 2000
+    },
+    {
+     "node": "w1",
+     "start_ms": 2000,
+     "end_ms": 8000,
+     "tokens": 6000
+    },
+    {
+     "node": "w2",
+     "start_ms": 2000,
+     "end_ms": 9000,
+     "tokens": 6500
+    },
+    {
+     "node": "w3",
+     "start_ms": 2000,
+     "end_ms": 7500,
+     "tokens": 5500
+    },
+    {
+     "node": "writer",
+     "start_ms": 9000,
+     "end_ms": 14000,
+     "tokens": 4000
+    }
+   ],
+   "rules": [
+    "The work splits into independent parts.",
+    "Parts can run at the same time.",
+    "Someone must check and merge the results."
+   ]
+  },
+  "evaluator": {
+   "title": "Evaluator and optimiser",
+   "quality": 8.5,
+   "nodes": [
+    {
+     "id": "writer",
+     "label": "Writer",
+     "x": 90,
+     "y": 70
+    },
+    {
+     "id": "critic",
+     "label": "Critic",
+     "x": 250,
+     "y": 70
+    }
+   ],
+   "edges": [
+    [
+     "writer",
+     "critic"
+    ],
+    [
+     "critic",
+     "writer"
+    ]
+   ],
+   "calls": [
+    {
+     "node": "writer",
+     "start_ms": 0,
+     "end_ms": 4000,
+     "tokens": 2000
+    },
+    {
+     "node": "critic",
+     "start_ms": 4000,
+     "end_ms": 6500,
+     "tokens": 1500
+    },
+    {
+     "node": "writer",
+     "start_ms": 6500,
+     "end_ms": 10500,
+     "tokens": 2500
+    },
+    {
+     "node": "critic",
+     "start_ms": 10500,
+     "end_ms": 13000,
+     "tokens": 2000
+    }
+   ],
+   "rules": [
+    "You can state clear pass criteria.",
+    "Feedback really improves the draft.",
+    "Always set a maximum number of rounds."
+   ]
+  }
+ },
+ "faults": {
+  "orchestrator": {
+   "name": "cascade",
+   "note": "Worker 2 returns a wrong price. The writer repeats it with confidence.",
+   "quality": 4,
+   "bad": [
+    "w2"
+   ],
+   "calls": [
+    {
+     "node": "planner",
+     "start_ms": 0,
+     "end_ms": 2000,
+     "tokens": 2000
+    },
+    {
+     "node": "w1",
+     "start_ms": 2000,
+     "end_ms": 8000,
+     "tokens": 6000
+    },
+    {
+     "node": "w2",
+     "start_ms": 2000,
+     "end_ms": 9000,
+     "tokens": 6500
+    },
+    {
+     "node": "w3",
+     "start_ms": 2000,
+     "end_ms": 7500,
+     "tokens": 5500
+    },
+    {
+     "node": "writer",
+     "start_ms": 9000,
+     "end_ms": 14000,
+     "tokens": 4000
+    }
+   ],
+   "guarded": {
+    "note": "A check step compares each price with its source and sends worker 2 back.",
+    "quality": 8,
+    "calls": [
+     {
+      "node": "planner",
+      "start_ms": 0,
+      "end_ms": 2000,
+      "tokens": 2000
+     },
+     {
+      "node": "w1",
+      "start_ms": 2000,
+      "end_ms": 8000,
+      "tokens": 6000
+     },
+     {
+      "node": "w2",
+      "start_ms": 2000,
+      "end_ms": 9000,
+      "tokens": 6500
+     },
+     {
+      "node": "w3",
+      "start_ms": 2000,
+      "end_ms": 7500,
+      "tokens": 5500
+     },
+     {
+      "node": "check",
+      "start_ms": 9000,
+      "end_ms": 11000,
+      "tokens": 2500
+     },
+     {
+      "node": "w2",
+      "start_ms": 11000,
+      "end_ms": 14000,
+      "tokens": 2500
+     },
+     {
+      "node": "writer",
+      "start_ms": 14000,
+      "end_ms": 19000,
+      "tokens": 4000
+     }
+    ],
+    "nodes": [
+     {
+      "id": "planner",
+      "label": "Planner",
+      "x": 170,
+      "y": 24
+     },
+     {
+      "id": "w1",
+      "label": "Laptop 1",
+      "x": 58,
+      "y": 100
+     },
+     {
+      "id": "w2",
+      "label": "Laptop 2",
+      "x": 170,
+      "y": 100
+     },
+     {
+      "id": "w3",
+      "label": "Laptop 3",
+      "x": 282,
+      "y": 100
+     },
+     {
+      "id": "check",
+      "label": "Check",
+      "x": 170,
+      "y": 176
+     },
+     {
+      "id": "writer",
+      "label": "Writer",
+      "x": 282,
+      "y": 176
+     }
+    ],
+    "edges": [
+     [
+      "planner",
+      "w1"
+     ],
+     [
+      "planner",
+      "w2"
+     ],
+     [
+      "planner",
+      "w3"
+     ],
+     [
+      "w1",
+      "check"
+     ],
+     [
+      "w2",
+      "check"
+     ],
+     [
+      "w3",
+      "check"
+     ],
+     [
+      "check",
+      "writer"
+     ]
+    ]
+   }
+  },
+  "evaluator": {
+   "name": "critic-loop",
+   "note": "The critic always asks for one more change. There is no round limit.",
+   "quality": 8.5,
+   "bad": [
+    "critic"
+   ],
+   "calls": [
+    {
+     "node": "writer",
+     "start_ms": 0,
+     "end_ms": 4000,
+     "tokens": 2000
+    },
+    {
+     "node": "critic",
+     "start_ms": 4000,
+     "end_ms": 6500,
+     "tokens": 1500
+    },
+    {
+     "node": "writer",
+     "start_ms": 6500,
+     "end_ms": 10500,
+     "tokens": 2500
+    },
+    {
+     "node": "critic",
+     "start_ms": 10500,
+     "end_ms": 13000,
+     "tokens": 2000
+    },
+    {
+     "node": "writer",
+     "start_ms": 13000,
+     "end_ms": 17000,
+     "tokens": 3000
+    },
+    {
+     "node": "critic",
+     "start_ms": 17000,
+     "end_ms": 19500,
+     "tokens": 2500
+    },
+    {
+     "node": "writer",
+     "start_ms": 19500,
+     "end_ms": 23500,
+     "tokens": 3500
+    },
+    {
+     "node": "critic",
+     "start_ms": 23500,
+     "end_ms": 26000,
+     "tokens": 3000
+    },
+    {
+     "node": "writer",
+     "start_ms": 26000,
+     "end_ms": 30000,
+     "tokens": 4000
+    },
+    {
+     "node": "critic",
+     "start_ms": 30000,
+     "end_ms": 32500,
+     "tokens": 3500
+    },
+    {
+     "node": "writer",
+     "start_ms": 32500,
+     "end_ms": 36500,
+     "tokens": 4500
+    },
+    {
+     "node": "critic",
+     "start_ms": 36500,
+     "end_ms": 39000,
+     "tokens": 4000
+    },
+    {
+     "node": "writer",
+     "start_ms": 39000,
+     "end_ms": 43000,
+     "tokens": 5000
+    },
+    {
+     "node": "critic",
+     "start_ms": 43000,
+     "end_ms": 45500,
+     "tokens": 4500
+    },
+    {
+     "node": "writer",
+     "start_ms": 45500,
+     "end_ms": 49500,
+     "tokens": 5500
+    },
+    {
+     "node": "critic",
+     "start_ms": 49500,
+     "end_ms": 52000,
+     "tokens": 5000
+    },
+    {
+     "node": "writer",
+     "start_ms": 52000,
+     "end_ms": 56000,
+     "tokens": 6000
+    },
+    {
+     "node": "critic",
+     "start_ms": 56000,
+     "end_ms": 58500,
+     "tokens": 5500
+    },
+    {
+     "node": "writer",
+     "start_ms": 58500,
+     "end_ms": 62500,
+     "tokens": 6500
+    },
+    {
+     "node": "critic",
+     "start_ms": 62500,
+     "end_ms": 65000,
+     "tokens": 6000
+    }
+   ],
+   "guarded": {
+    "note": "Three rounds at most, and a written pass rule. It passed in round 2.",
+    "quality": 8.5,
+    "calls": [
+     {
+      "node": "writer",
+      "start_ms": 0,
+      "end_ms": 4000,
+      "tokens": 2000
+     },
+     {
+      "node": "critic",
+      "start_ms": 4000,
+      "end_ms": 6500,
+      "tokens": 1500
+     },
+     {
+      "node": "writer",
+      "start_ms": 6500,
+      "end_ms": 10500,
+      "tokens": 2500
+     },
+     {
+      "node": "critic",
+      "start_ms": 10500,
+      "end_ms": 13000,
+      "tokens": 2000
+     }
+    ]
+   }
+  }
+ }
+}

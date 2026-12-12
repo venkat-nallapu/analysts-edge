@@ -3,10 +3,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { loadSims, readJson, exists } from "./helpers.mjs";
+import { resolveKnobs, stepsOf } from "../src/lib/stepper.js";
 
 const list = (dir) => readdirSync(new URL(`../${dir}`, import.meta.url));
 const pages = readJson("pages.json").modules.flatMap((m) => m.pages.map((p) => ({ ...p, module: m.id })));
-const sims = Object.fromEntries((await loadSims()).map((s) => [s.name, s.def]));
+const loaded = await loadSims();
+const sims = Object.fromEntries(loaded.map((s) => [s.name, s.def]));
+const simData = Object.fromEntries(loaded.map((s) => [s.name, s.data]));
 const simsOn = (slug) => [...readFileSync(new URL(`../content/${slug}.md`, import.meta.url), "utf8").matchAll(/^:::sim (\S+)/gm)].map((m) => m[1]);
 const ready = (module) => pages.filter((p) => p.module === module).every((p) => p.status === "ready");
 const MINIMUM = { m0: 10, m1: 13, m2: 15, m3: 15, m4: 17, m5: 14 };
@@ -47,7 +50,7 @@ test("every deep link points to a real sim, step and break on its page", () => {
       const params = new URLSearchParams(query);
       assert.ok(sims[name], `${e.id}: no sim ${name}`);
       assert.ok(simsOn(e.page).includes(name), `${e.id}: ${name} is not on ${e.page}`);
-      if (params.has("step")) assert.ok(Number(params.get("step")) >= 1 && Number(params.get("step")) <= sims[name].steps.length, `${e.id}: step`);
+      if (params.has("step")) assert.ok(Number(params.get("step")) >= 1 && Number(params.get("step")) <= stepsOf(sims[name], simData[name], resolveKnobs(sims[name], Object.fromEntries(params))).length, `${e.id}: step`);
       if (params.has("break")) assert.ok(sims[name].breaks.some((b) => b.id === params.get("break")), `${e.id}: break`);
     }
   }

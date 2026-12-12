@@ -80,5 +80,6 @@
 {"id": "flaky-test", "term": "Flaky test", "short": "A test that sometimes passes and sometimes fails with no change to the system.", "long": "Sampling makes model tests prone to this. Run several times, or check properties instead of exact text.", "seeAlso": ["eval-harness", "temperature"]},
 {"id": "trace", "term": "Trace", "short": "The full record of one request: every step, with inputs, outputs and timings.", "long": "It shows where a wrong answer came from. Remove personal data before storing it.", "seeAlso": ["span"]},
 {"id": "span", "term": "Span", "short": "One timed step inside a trace, such as a search or a model call.", "long": "Spans can nest. Each records when it started, how long it took and what happened.", "seeAlso": ["trace"]},
-{"id": "p95-latency", "term": "p95 latency", "short": "The time within which 95 of every 100 requests finish.", "long": "It shows the slow tail that an average hides. The other 5 in 100 take longer still.", "seeAlso": ["ttft", "trace"]}
+{"id": "p95-latency", "term": "p95 latency", "short": "The time within which 95 of every 100 requests finish.", "long": "It shows the slow tail that an average hides. The other 5 in 100 take longer still.", "seeAlso": ["ttft", "trace"]},
+{"id": "workflow", "term": "Workflow", "short": "Model calls and code arranged in steps you decide in advance.", "long": "It is easier to test and cheaper than an agent. Use an agent only when the steps cannot be known beforehand.", "seeAlso": ["agent"]}
 ]

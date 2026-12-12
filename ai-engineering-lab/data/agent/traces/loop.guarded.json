@@ -1,0 +1,23 @@
+{"scenario": "loop", "maxSteps": 8, "window": 8000, "outcome": "ok", "summary": "The harness warned about the repeat, then stopped the run at its step limit. The user got an honest answer.", "messages": [
+  {"role": "system", "text": "You are a personal assistant. Today is Saturday 2026-12-12. Use the tools for facts and actions. Rule: book a court only if rain is likely. Never invent a tool result.", "tokens": 180},
+  {"role": "tools", "text": "(4 tool definitions)", "tokens": 420},
+  {"role": "user", "text": "If it's likely to rain in Bengaluru this Friday (2026-12-18), book an indoor badminton court for 6pm and put it on my calendar.", "tokens": 40},
+  {"role": "assistant", "title": "Model asks for the weather", "thought": "I need the weather first.", "call": {"name": "get_weather", "args": {"city": "Bengaluru", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Tool replies: 80% rain", "name": "get_weather", "result": {"rain_chance": 80, "summary": "Heavy showers after 4pm"}, "tokens": 30},
+  {"role": "assistant", "title": "Model searches for courts", "thought": "Rain is likely, so I should find a court.", "call": {"name": "search_courts", "args": {"city": "Bengaluru", "indoor": true, "time": "18:00", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Tool replies: no courts", "name": "search_courts", "result": [], "tokens": 12},
+  {"role": "assistant", "title": "Model searches again (2)", "thought": "Nothing found. Let me search again.", "call": {"name": "search_courts", "args": {"city": "Bengaluru", "indoor": true, "time": "18:00", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Tool replies: no courts", "name": "search_courts", "result": [], "tokens": 12},
+  {"role": "assistant", "title": "Model searches again (3)", "thought": "Nothing found. Let me search again.", "call": {"name": "search_courts", "args": {"city": "Bengaluru", "indoor": true, "time": "18:00", "date": "2026-12-18"}}, "tokens": 45, "id": "trouble"},
+  {"role": "tool", "title": "Harness: you already tried that", "name": "search_courts", "error": "Repeated call: these arguments already returned no courts. Change them or tell the user.", "tokens": 40},
+  {"role": "assistant", "title": "Model searches again (4)", "thought": "Nothing found. Let me search again.", "call": {"name": "search_courts", "args": {"city": "Bengaluru", "indoor": true, "time": "18:00", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Harness: you already tried that", "name": "search_courts", "error": "Repeated call: these arguments already returned no courts. Change them or tell the user.", "tokens": 40},
+  {"role": "assistant", "title": "Model searches again (5)", "thought": "Nothing found. Let me search again.", "call": {"name": "search_courts", "args": {"city": "Bengaluru", "indoor": true, "time": "18:00", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Harness: you already tried that", "name": "search_courts", "error": "Repeated call: these arguments already returned no courts. Change them or tell the user.", "tokens": 40},
+  {"role": "assistant", "title": "Model searches again (6)", "thought": "Nothing found. Let me search again.", "call": {"name": "search_courts", "args": {"city": "Bengaluru", "indoor": true, "time": "18:00", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Harness: you already tried that", "name": "search_courts", "error": "Repeated call: these arguments already returned no courts. Change them or tell the user.", "tokens": 40},
+  {"role": "assistant", "title": "Model searches again (7)", "thought": "Nothing found. Let me search again.", "call": {"name": "search_courts", "args": {"city": "Bengaluru", "indoor": true, "time": "18:00", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Harness: you already tried that", "name": "search_courts", "error": "Repeated call: these arguments already returned no courts. Change them or tell the user.", "tokens": 40},
+  {"role": "harness", "title": "Harness: step limit reached", "text": "8 of 8 tool steps used. The model may answer, but not call another tool.", "tokens": 0, "stopCalls": true},
+  {"role": "assistant", "title": "Model tells the user", "final": "I couldn't find a free indoor court in Bengaluru at 6pm on Friday, so I haven't booked anything. Shall I try another time?", "tokens": 50}
+]}

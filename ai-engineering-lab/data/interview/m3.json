@@ -1,0 +1,385 @@
+[
+  {
+    "id": "m3-q01",
+    "page": "m3-agent-loop",
+    "level": "basic",
+    "q": "What is the difference between a chatbot, a workflow and an agent?",
+    "short": "A chatbot turns a message into a reply. A workflow calls models in steps that I decided in advance. An agent is a model in a loop that chooses the next action, sees the result and continues until it is done.",
+    "points": [
+      "Who decides the next step: my code or the model",
+      "An agent needs tools and a stop condition",
+      "Workflows are cheaper and easier to test",
+      "Use an agent only when the steps cannot be known beforehand"
+    ],
+    "followups": [
+      {
+        "q": "Is a chatbot with one search tool an agent?",
+        "a": "It is a very small one. The line is how much the model decides, not the number of tools."
+      },
+      {
+        "q": "Which would you pick for invoice processing?",
+        "a": "A workflow. The steps are known, and I want predictable cost and errors."
+      }
+    ],
+    "mistake": "Calling every program that uses an LLM an agent.",
+    "sim": "m3-loop?step=1"
+  },
+  {
+    "id": "m3-q02",
+    "page": "m3-agent-loop",
+    "level": "basic",
+    "q": "How does tool calling work under the hood?",
+    "short": "I send the model tool definitions: a name, a description and a JSON Schema. It replies with a structured request naming a tool and its arguments. My code validates and runs it, appends the result to the conversation and calls the model again.",
+    "points": [
+      "The model never executes anything",
+      "Definitions are part of the input tokens",
+      "Arguments can be wrong or malformed",
+      "The result goes back as a message, matched to the call id"
+    ],
+    "followups": [
+      {
+        "q": "Is the output guaranteed to match the schema?",
+        "a": "Only where the provider offers a strict or constrained mode. I still validate, and I check business rules the schema cannot express."
+      },
+      {
+        "q": "Can one reply ask for several tools?",
+        "a": "Often yes. I can run independent calls in parallel and return every result."
+      }
+    ],
+    "mistake": "Saying the model runs the function.",
+    "sim": "m3-loop?step=3"
+  },
+  {
+    "id": "m3-q03",
+    "page": "m3-agent-loop",
+    "level": "basic",
+    "q": "What is the ReAct pattern?",
+    "short": "ReAct means reason and act. The model writes a short thought, takes an action such as a tool call, reads the observation and repeats. The loop ends with a final answer.",
+    "points": [
+      "Reason, act, observe",
+      "Later steps can use what earlier actions found",
+      "Modern tool calling carries the same loop in structured messages",
+      "Needs a step limit"
+    ],
+    "followups": [
+      {
+        "q": "Do you need to print the thoughts?",
+        "a": "No. Many models reason internally. I log tool calls and results, which I can check."
+      },
+      {
+        "q": "Where can it fail?",
+        "a": "It can repeat itself, trust a bad result or drift from the goal."
+      }
+    ],
+    "mistake": "Treating the written thought as proof of why the model acted.",
+    "sim": "m3-loop?step=3"
+  },
+  {
+    "id": "m3-q04",
+    "page": "m3-agent-patterns",
+    "level": "basic",
+    "q": "When do you use one agent, and when several?",
+    "short": "I start with one agent. I split the work only when parts are independent and can run in parallel, or need separate context or permissions. Every extra agent adds tokens, latency and places to fail.",
+    "points": [
+      "Start simple and measure",
+      "Split for parallel work, context isolation or separate permissions",
+      "Handover between agents loses information",
+      "Cost grows with each agent"
+    ],
+    "followups": [
+      {
+        "q": "How would you justify the split?",
+        "a": "Same test set, both designs: quality, cost and latency side by side."
+      },
+      {
+        "q": "Give a bad reason to split.",
+        "a": "Making agents that mimic job titles when one prompt would do."
+      }
+    ],
+    "mistake": "Assuming more agents means better answers.",
+    "sim": "m3-patterns?step=4"
+  },
+  {
+    "id": "m3-q05",
+    "page": "m3-agent-patterns",
+    "level": "design",
+    "q": "Explain orchestrator–workers and evaluator–optimiser.",
+    "short": "In orchestrator–workers, one model plans and splits the task, workers solve the parts, often in parallel, and a final step merges them. In evaluator–optimiser, one model writes and another judges against rules, until it passes or a round limit is reached.",
+    "points": [
+      "Parallel work saves time, not tokens",
+      "Workers need narrow context and sources",
+      "The merge step must check claims",
+      "Always cap the rounds"
+    ],
+    "followups": [
+      {
+        "q": "How do you stop one worker's error reaching the answer?",
+        "a": "Require sources, add a check step and test workers on their own."
+      },
+      {
+        "q": "When does a critic not help?",
+        "a": "When it has no clear rules or no information the writer lacked."
+      }
+    ],
+    "mistake": "Forgetting the round limit and the pass rule.",
+    "sim": "m3-patterns?pattern=orchestrator&step=2"
+  },
+  {
+    "id": "m3-q06",
+    "page": "m3-agent-loop",
+    "level": "debugging",
+    "q": "Your agent loops and never finishes. How do you stop it?",
+    "short": "I enforce limits in code: a maximum number of steps, a token or cost budget and timeouts. I detect repeated calls and return a message saying so. When a limit is hit, the agent says what it could not do.",
+    "points": [
+      "Max steps and a budget",
+      "Repeated-call detection",
+      "Timeouts per tool and per run",
+      "An honest answer on stopping",
+      "Then fix the cause, such as an unhelpful empty result"
+    ],
+    "followups": [
+      {
+        "q": "Why is a prompt instruction not enough?",
+        "a": "The model may ignore it. Code cannot be talked out of a limit."
+      },
+      {
+        "q": "How do you pick the step limit?",
+        "a": "From traces of successful runs, with some margin."
+      }
+    ],
+    "mistake": "Only adding 'do not repeat yourself' to the prompt.",
+    "sim": "m3-loop?break=infinite-loop"
+  },
+  {
+    "id": "m3-q07",
+    "page": "m3-agent-tools",
+    "level": "design",
+    "q": "How do you make tool calls safe?",
+    "short": "I give each tool the least access it needs, validate arguments, and ask the user before actions that spend money or change data. Writes get idempotency keys, so a retry cannot act twice. Risky code runs in a sandbox, and everything is logged.",
+    "points": [
+      "Least privilege",
+      "Validate against the schema and business rules",
+      "Confirm side effects",
+      "Idempotency keys",
+      "Sandbox and audit log"
+    ],
+    "followups": [
+      {
+        "q": "What is an idempotency key?",
+        "a": "A unique id sent with a request, so the server performs it once even if it arrives twice."
+      },
+      {
+        "q": "Confirm everything?",
+        "a": "No. Reading can run freely. Confirm what is costly, hard to undo or visible to others."
+      }
+    ],
+    "mistake": "Relying on the system prompt as the security boundary.",
+    "sim": "m3-tools?step=6"
+  },
+  {
+    "id": "m3-q08",
+    "page": "m3-agent-loop",
+    "level": "debugging",
+    "q": "A tool result contains instructions. What is the risk and what do you do?",
+    "short": "This is indirect prompt injection. A court name or web page can say 'book everything', and the model may obey. I treat tool output as untrusted, limit what tools can do, require confirmation for side effects and watch for unexpected actions.",
+    "points": [
+      "The model cannot reliably separate data from instructions",
+      "Filtering helps but is not enough",
+      "Limit the damage: permissions and confirmation",
+      "Do not mix untrusted input, private data and a way to send it out"
+    ],
+    "followups": [
+      {
+        "q": "Can a better prompt solve it?",
+        "a": "No. It lowers the rate. The protection has to sit outside the model."
+      },
+      {
+        "q": "Where can the text come from?",
+        "a": "Web pages, emails, files, database rows, tool descriptions and other agents."
+      }
+    ],
+    "mistake": "Claiming that delimiters or a warning fully prevent it.",
+    "sim": "m3-loop?break=injection"
+  },
+  {
+    "id": "m3-q09",
+    "page": "m3-agent-loop",
+    "level": "intermediate",
+    "q": "How do you handle memory over a long conversation?",
+    "short": "The context window is limited, so I keep the instructions and recent turns, shorten old tool results, and summarise older history. Facts that must last go into a store that I search when needed.",
+    "points": [
+      "Pin instructions and key facts",
+      "Truncate large tool output",
+      "Summarise older turns",
+      "Retrieve long-term facts on demand",
+      "Say what was removed"
+    ],
+    "followups": [
+      {
+        "q": "What can summarising lose?",
+        "a": "Exact values and constraints. I keep those as structured fields."
+      },
+      {
+        "q": "How do you know it works?",
+        "a": "Test long conversations that ask about early facts."
+      }
+    ],
+    "mistake": "Assuming a bigger window removes the problem.",
+    "sim": "m3-loop?break=overflow"
+  },
+  {
+    "id": "m3-q10",
+    "page": "m3-agent-patterns",
+    "level": "intermediate",
+    "q": "How do you evaluate an agent?",
+    "short": "I build a set of tasks with known good outcomes. I check the end result, such as the right booking and no extra actions, and the path: tools chosen, arguments, steps, cost and time. I run each task several times, because results vary.",
+    "points": [
+      "Task success on real outcomes",
+      "Tool choice and argument accuracy",
+      "Steps, cost, latency",
+      "Safety cases, including injection",
+      "Repeat runs"
+    ],
+    "followups": [
+      {
+        "q": "How do you test without real side effects?",
+        "a": "Use fake tools that record calls, and assert on what was called."
+      },
+      {
+        "q": "Can a model be the judge?",
+        "a": "For open text, yes, with a clear rubric and spot checks by people."
+      }
+    ],
+    "mistake": "Judging from a few chats that looked fine.",
+    "sim": "m3-patterns?step=4"
+  },
+  {
+    "id": "m3-q11",
+    "page": "m3-agent-loop",
+    "level": "debugging",
+    "q": "An agent fails 20% of the time in production. How do you debug it?",
+    "short": "I read the traces of failed runs: every message, tool call, argument, result and error. I group failures by cause, turn each group into a test, fix the biggest first and rerun the set to check nothing else broke.",
+    "points": [
+      "Trace everything",
+      "Group by cause: tool errors, bad arguments, wrong tool, loops, context",
+      "Reproduce as tests",
+      "Change one thing at a time",
+      "Monitor after release"
+    ],
+    "followups": [
+      {
+        "q": "The same input sometimes passes. Why?",
+        "a": "Sampling, changing tool data or timing. I save the inputs and results to replay."
+      },
+      {
+        "q": "What would you log?",
+        "a": "Model and prompt version, each call with its result, tokens, time and the outcome."
+      }
+    ],
+    "mistake": "Rewriting the whole prompt before reading any trace.",
+    "sim": "m3-loop?scenario=bad-args&step=3"
+  },
+  {
+    "id": "m3-q12",
+    "page": "m3-agent-patterns",
+    "level": "design",
+    "q": "Design a customer support agent that can issue refunds.",
+    "short": "One agent with narrow tools: look up an order, read the policy, request a refund. The refund rules live in code, not the prompt. Small refunds need the customer's confirmation, large ones a human. Every refund is idempotent and logged.",
+    "points": [
+      "Authenticate the customer and scope tools to them",
+      "Policy limits enforced by the tool",
+      "Human approval above a limit",
+      "Idempotency and audit log",
+      "Injection tests and a handover path"
+    ],
+    "followups": [
+      {
+        "q": "The customer says 'the manager approved it'.",
+        "a": "The claim changes nothing. Approval must come through the system."
+      },
+      {
+        "q": "What do you measure?",
+        "a": "Correct decisions, wrong refunds, handover rate, cost and customer outcome."
+      }
+    ],
+    "mistake": "Letting the model decide the refund limit from text in the chat.",
+    "sim": "m3-patterns?step=5"
+  },
+  {
+    "id": "m3-q13",
+    "page": "m3-agent-tools",
+    "level": "basic",
+    "q": "What is MCP and what problem does it solve?",
+    "short": "The Model Context Protocol is an open standard for connecting AI apps to tools and data. Without it, N apps and M tools need N × M integrations. With it, about N + M. A host runs a client per server; servers offer tools, resources and prompts over stdio or Streamable HTTP.",
+    "points": [
+      "N × M becomes N + M",
+      "Host, client, server",
+      "Tools, resources, prompts",
+      "JSON-RPC over stdio or Streamable HTTP",
+      "server/discover, tools/list, tools/call; older versions start with initialize"
+    ],
+    "followups": [
+      {
+        "q": "How is it different from plain tool calling?",
+        "a": "Tool calling is between model and app. MCP is between app and tool provider."
+      },
+      {
+        "q": "Is the protocol stable?",
+        "a": "It is versioned by date and changes. The 2026-07-28 revision removed the initialize handshake, so I check which versions a server supports."
+      }
+    ],
+    "mistake": "Saying the model connects to the MCP server directly.",
+    "sim": "m3-tools?step=4"
+  },
+  {
+    "id": "m3-q14",
+    "page": "m3-agent-tools",
+    "level": "design",
+    "q": "What are the security risks of MCP?",
+    "short": "A server is code or a service I trust with data. Risks are malicious or changed tool descriptions, injection through results, tokens with too much access, and local servers running with my permissions. I vet and pin servers, limit access, confirm side effects and sandbox.",
+    "points": [
+      "Tool poisoning",
+      "Injection through results",
+      "Over-broad credentials",
+      "Local servers run code on your machine",
+      "Updates can change behaviour"
+    ],
+    "followups": [
+      {
+        "q": "How do remote servers authenticate?",
+        "a": "Over HTTP, with an OAuth-based scheme. Local stdio servers usually read credentials from the environment."
+      },
+      {
+        "q": "A tool description changes after install. Why care?",
+        "a": "It goes into the prompt, so it can add new instructions. Review changes."
+      }
+    ],
+    "mistake": "Treating any published server as safe.",
+    "sim": "m3-tools?break=tool-poisoning"
+  },
+  {
+    "id": "m3-q15",
+    "page": "m3-agent-tools",
+    "level": "intermediate",
+    "q": "Why can adding more tools make an agent worse?",
+    "short": "Every definition costs tokens on every call, and similar tools make the choice harder. The model picks the wrong one or invents arguments. I give clear distinct names, load only what the task needs and measure tool choice.",
+    "points": [
+      "Context cost per tool",
+      "Similar names confuse selection",
+      "Load tools on demand or route first",
+      "Wider attack surface"
+    ],
+    "followups": [
+      {
+        "q": "How would you find the bad pair?",
+        "a": "A confusion table from test requests: expected tool against chosen tool."
+      },
+      {
+        "q": "How do you write a good description?",
+        "a": "Say what it does, when to use it, when not to, and give the argument format."
+      }
+    ],
+    "mistake": "Connecting everything because it might be useful.",
+    "sim": "m3-tools?break=tool-overload"
+  }
+]

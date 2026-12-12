@@ -1,0 +1,10 @@
+{"scenario": "bad-args", "maxSteps": 8, "window": 8000, "outcome": "problem", "summary": "A wrong date format crashed the tool twice. The tool was fine; the request was bad.", "messages": [
+  {"role": "system", "text": "You are a personal assistant. Today is Saturday 2026-12-12. Use the tools for facts and actions. Rule: book a court only if rain is likely. Never invent a tool result.", "tokens": 180},
+  {"role": "tools", "text": "(4 tool definitions)", "tokens": 420},
+  {"role": "user", "text": "If it's likely to rain in Bengaluru this Friday (2026-12-18), book an indoor badminton court for 6pm and put it on my calendar.", "tokens": 40},
+  {"role": "assistant", "title": "Model asks for the weather", "thought": "I need the weather for this Friday.", "call": {"name": "get_weather", "args": {"city": "Bengaluru", "date": "this Friday"}}, "tokens": 45},
+  {"role": "tool", "title": "Tool crashes", "name": "get_weather", "error": "Traceback (most recent call last):\n  File \"weather.py\", line 41, in get_weather\n    day = date.fromisoformat(args[\"date\"])\nValueError: Invalid isoformat string: 'this Friday'", "tokens": 90, "id": "trouble", "flag": "problem"},
+  {"role": "assistant", "title": "Model sends the same call again", "thought": "I need the weather for this Friday.", "call": {"name": "get_weather", "args": {"city": "Bengaluru", "date": "this Friday"}}, "tokens": 45},
+  {"role": "tool", "title": "Tool crashes again", "name": "get_weather", "error": "Traceback (most recent call last):\n  File \"weather.py\", line 41, in get_weather\n    day = date.fromisoformat(args[\"date\"])\nValueError: Invalid isoformat string: 'this Friday'", "tokens": 90, "flag": "problem"},
+  {"role": "assistant", "title": "Model gives up", "final": "Sorry, the weather tool isn't working, so I couldn't book a court.", "tokens": 50, "flag": "problem"}
+]}

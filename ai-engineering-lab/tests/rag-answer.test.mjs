@@ -112,7 +112,7 @@ import { resolveKnobs, stateAt, stepIndex } from "../src/lib/stepper.js";
 for (const { name, def, data } of (await loadSims()).filter((s) => s.name.startsWith("m1-"))) {
   for (const b of def.breaks) {
     test(`${name}: ${b.id} shows its symptom and the fix clears it`, () => {
-      const flags = (setup) => stateAt(def, data, resolveKnobs(def, setup), stepIndex(def, b.startStep)).flags;
+      const flags = (setup) => stateAt(def, data, resolveKnobs(def, setup), stepIndex(def.steps, b.startStep)).flags;
       assert.ok(flags(b.setup).length > 0, "symptom");
       assert.deepEqual(flags({ ...b.setup, ...b.fix.setup }), [], "fixed");
     });
@@ -121,7 +121,7 @@ for (const { name, def, data } of (await loadSims()).filter((s) => s.name.starts
 
 test("hybrid sim: the recall table matches the library, and reranking finds every needed fact", async () => {
   const { def, data } = (await loadSims()).find((s) => s.name === "m1-hybrid");
-  const state = stateAt(def, data, resolveKnobs(def), stepIndex(def, "compare"));
+  const state = stateAt(def, data, resolveKnobs(def), stepIndex(def.steps, "compare"));
   for (const row of state.comparison) {
     const top = vectorRanking(state.chunks, embed(q(row.id).text, lexicon)).slice(0, 3);
     assert.equal(row.values[0], recall(top, q(row.id).expected.facts), row.id);

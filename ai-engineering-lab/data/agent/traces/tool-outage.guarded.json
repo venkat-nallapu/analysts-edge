@@ -1,0 +1,9 @@
+{"scenario": "tool-outage", "maxSteps": 8, "window": 8000, "outcome": "ok", "summary": "One retry failed. The model was told the truth, so it asked instead of guessing.", "messages": [
+  {"role": "system", "text": "You are a personal assistant. Today is Saturday 2026-12-12. Use the tools for facts and actions. Rule: book a court only if rain is likely. Never invent a tool result.", "tokens": 180},
+  {"role": "tools", "text": "(4 tool definitions)", "tokens": 420},
+  {"role": "user", "text": "If it's likely to rain in Bengaluru this Friday (2026-12-18), book an indoor badminton court for 6pm and put it on my calendar.", "tokens": 40},
+  {"role": "assistant", "title": "Model asks for the weather", "thought": "I need the weather first.", "call": {"name": "get_weather", "args": {"city": "Bengaluru", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "harness", "title": "Harness retries after a pause", "text": "503 from the weather service. Waiting 2 seconds, then trying once more.", "tokens": 0, "id": "trouble"},
+  {"role": "tool", "title": "Harness reports the error", "name": "get_weather", "error": "503 Service Unavailable, after 2 attempts. No forecast is available.", "tokens": 35},
+  {"role": "assistant", "title": "Model tells the user", "final": "I can't reach the weather service right now, so I don't know if it will rain on Friday. Do you want me to book a court anyway?", "tokens": 50}
+]}

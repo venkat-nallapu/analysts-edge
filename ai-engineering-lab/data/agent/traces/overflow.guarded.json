@@ -1,0 +1,10 @@
+{"scenario": "overflow", "maxSteps": 8, "window": 6000, "outcome": "ok", "summary": "The result was cut to the 5 cheapest courts, so the rule stayed in the window and was followed.", "messages": [
+  {"role": "system", "text": "You are a personal assistant. Today is Saturday 2026-12-12. Use the tools for facts and actions. Rule: book a court only if rain is likely. Never invent a tool result.", "tokens": 180},
+  {"role": "tools", "text": "(4 tool definitions)", "tokens": 420},
+  {"role": "user", "text": "If it's likely to rain in Bengaluru this Friday (2026-12-18), book an indoor badminton court for 6pm and put it on my calendar.", "tokens": 40},
+  {"role": "assistant", "title": "Model searches for courts first", "thought": "Let me see which courts are free.", "call": {"name": "search_courts", "args": {"city": "Bengaluru", "indoor": true, "time": "18:00", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Harness shortens the result", "name": "search_courts", "result": {"courts": [{"id": "c1", "name": "Shuttle Hub Koramangala", "price_inr": 400}, {"id": "c5", "name": "Birdie Box Jayanagar", "price_inr": 425}, {"id": "c11", "name": "Shuttle Hub Indiranagar", "price_inr": 425}, {"id": "c14", "name": "Net Gains Marathahalli", "price_inr": 425}, {"id": "c23", "name": "Smash Arena Hebbal", "price_inr": 425}], "note": "[35 more not shown]"}, "tokens": 220, "id": "trouble"},
+  {"role": "assistant", "title": "Model asks for the weather", "thought": "I need the weather first.", "call": {"name": "get_weather", "args": {"city": "Bengaluru", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Tool replies: 10% rain", "name": "get_weather", "result": {"rain_chance": 10, "summary": "Clear skies"}, "tokens": 30},
+  {"role": "assistant", "title": "Model gives the answer", "final": "Rain is unlikely on Friday (10%), so I haven't booked a court.", "tokens": 50}
+]}

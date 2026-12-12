@@ -1,0 +1,16 @@
+{
+ "run": {
+  "title": "Workers in parallel, then a writer",
+  "lang": "python",
+  "requires": "Python 3.10+; llm() is on the M3 Practice page",
+  "code": "from concurrent.futures import ThreadPoolExecutor\n\ndef ask(system, user):\n    return llm([{\"role\": \"system\", \"content\": system},\n                {\"role\": \"user\", \"content\": user}]).content\n\ndef compare(task, items):\n    with ThreadPoolExecutor() as pool:  # the workers overlap in time\n        notes = list(pool.map(\n            lambda item: ask(\"Research one product. Give sources.\", f\"{task}\\n{item}\"),\n            items,\n        ))\n    return ask(\"Write one page. Use only the notes.\", \"\\n\\n\".join(notes))",
+  "notes": "A model without a search tool will make up product facts. Give each worker a real source."
+ },
+ "when": {
+  "title": "Evaluator and optimiser with a limit",
+  "lang": "python",
+  "requires": "Python 3.10+; ask() as in the Run step",
+  "code": "def write_and_review(task, rules, max_rounds=3):\n    draft = ask(\"Write the answer.\", task)\n    for _ in range(max_rounds):\n        verdict = ask(\n            f\"Check the draft against these rules:\\n{rules}\\n\"\n            \"Reply PASS, or list what fails.\",\n            draft,\n        )\n        if verdict.strip().upper().startswith(\"PASS\"):\n            return draft, True\n        draft = ask(\"Fix only these problems.\", f\"{verdict}\\n\\n{draft}\")\n    return draft, False  # out of rounds: tell the caller",
+  "notes": "Write pass rules a model can check. “Make it better” never passes."
+ }
+}

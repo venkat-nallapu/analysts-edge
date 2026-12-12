@@ -1,0 +1,23 @@
+{
+ "definition": {
+  "title": "A tool definition from a Python function",
+  "lang": "python",
+  "requires": "pip install \"mcp>=2\"",
+  "code": "from mcp.server import MCPServer\n\nmcp = MCPServer(\"weather\")\n\n@mcp.tool()\ndef get_weather(city: str, date: str) -> dict:\n    \"\"\"Get the weather forecast for one city on one date (YYYY-MM-DD).\"\"\"\n    return {\"rain_chance\": 80, \"summary\": \"Heavy showers after 4pm\"}",
+  "notes": "The SDK builds the JSON Schema from the type hints, and the description from the docstring."
+ },
+ "parts": {
+  "title": "A minimal MCP server",
+  "lang": "python",
+  "requires": "pip install \"mcp>=2\"  # before 2.0 this class was FastMCP",
+  "code": "# server.py\nfrom mcp.server import MCPServer\n\nmcp = MCPServer(\"courts\")\n\nCOURTS = [{\"id\": \"c1\", \"name\": \"Shuttle Hub Koramangala\", \"price_inr\": 400}]\n\n@mcp.tool()\ndef search_courts(city: str, indoor: bool) -> list[dict]:\n    \"\"\"List badminton courts with a free slot. Books nothing.\"\"\"\n    return COURTS\n\n@mcp.resource(\"courts://rules\")\ndef rules() -> str:\n    \"\"\"The booking rules.\"\"\"\n    return \"Cancel at least 2 hours before the slot.\"\n\nif __name__ == \"__main__\":\n    mcp.run()  # stdio; mcp.run(transport=\"streamable-http\") serves over HTTP",
+  "notes": "Run it with python3 server.py. It waits for a client on standard input."
+ },
+ "context": {
+  "title": "Listing and calling a server's tools",
+  "lang": "python",
+  "requires": "pip install \"mcp>=2\"",
+  "code": "import asyncio\nimport sys\nfrom mcp import Client, StdioServerParameters\n\nserver = StdioServerParameters(command=sys.executable, args=[\"server.py\"])\n\nasync def main():\n    async with Client(server) as client:\n        listed = await client.list_tools()\n        print([tool.name for tool in listed.tools])\n        result = await client.call_tool(\n            \"search_courts\", {\"city\": \"Bengaluru\", \"indoor\": True}\n        )\n        print(result.structured_content)\n\nasyncio.run(main())",
+  "notes": "A host would load only the tools a task needs, not every tool of every server."
+ }
+}

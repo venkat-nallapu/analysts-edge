@@ -166,3 +166,4 @@ svg.viz{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;font-
 .player .controls button{margin:0 8px 8px 0}
 .cards dt{font-weight:700;margin-top:10px}.cards dd{margin:0}
 .sim-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}.sim-actions button{min-height:44px}
+.sim-visual details{margin-top:10px}.sim-visual pre{max-height:18em}

@@ -58,17 +58,21 @@ export function resolveKnobs(def, raw = {}) {
   return out;
 }
 
-export const stepIndex = (def, id) => def.steps.findIndex((s) => s.id === id);
+/** A sim's steps are fixed, or built by stepsFor() when they depend on the settings. */
+export const stepsOf = (def, data, knobs) => (def.stepsFor ? def.stepsFor(data, knobs) : def.steps);
+export const stepIndex = (steps, id) => steps.findIndex((s) => s.id === id);
 
 /** What a hash means for this sim, or null when it is about something else. */
-export function resolveHash(def, str) {
+export function resolveHash(def, str, data) {
   const hash = parseHash(str);
   if (!hash || hash.id !== def.id) return null;
   const broken = (def.breaks || []).find((b) => b.id === hash.break) || null;
-  const wanted = hash.step ?? (broken ? stepIndex(def, broken.startStep) + 1 : 1);
+  const knobs = resolveKnobs(def, { ...broken?.setup, ...hash.knobs });
+  const steps = stepsOf(def, data, knobs);
+  const wanted = hash.step ?? (broken ? stepIndex(steps, broken.startStep) + 1 : 1);
   return {
-    knobs: resolveKnobs(def, { ...broken?.setup, ...hash.knobs }),
-    step: Math.min(Math.max(wanted, 1), def.steps.length),
+    knobs,
+    step: Math.min(Math.max(wanted, 1), steps.length),
     break: broken?.id ?? null,
   };
 }
@@ -90,7 +94,7 @@ export function stateAt(def, data, knobs, i) {
     return hit;
   }
   const before = i === 0 ? def.init(data, knobs) : stateAt(def, data, knobs, i - 1);
-  const state = def.steps[i].run(before, knobs, data);
+  const state = stepsOf(def, data, knobs)[i].run(before, knobs, data);
   cache.set(key, state);
   if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value);
   return state;
@@ -148,15 +152,25 @@ export async function mountSim(section, def, { store } = {}) {
   const next = el("button", {}, "Next ▶");
   const restart = el("button", {}, "Restart");
   const status = el("span", { class: "sim-status" });
-  const dots = def.steps.map((step, i) =>
-    el("button", { "aria-label": `Step ${i + 1}: ${step.title}`, title: step.title }));
+  const steps = () => stepsOf(def, data, knobs);
+  let dots = [];
+  let dotsFor = "";
   const dotList = el("ol", { class: "sim-dots" });
-  dots.forEach((dot, i) => {
-    const item = el("li", {});
-    item.append(dot);
-    dotList.append(item);
-    dot.addEventListener("click", () => go(i));
-  });
+  /** One button per step, rebuilt only when the list of steps changes. */
+  function buildDots(list) {
+    const key = list.map((s) => s.title).join("|");
+    if (key === dotsFor) return;
+    dotsFor = key;
+    dotList.replaceChildren();
+    dots = list.map((step, i) => {
+      const dot = el("button", { "aria-label": `Step ${i + 1}: ${step.title}`, title: step.title });
+      const item = el("li", {});
+      item.append(dot);
+      dotList.append(item);
+      dot.addEventListener("click", () => go(i));
+      return dot;
+    });
+  }
   const tryBreak = el("button", {}, "Try a Break it scenario");
   const again = el("button", {}, "Restart");
   const done = el("div", { class: "sim-done", hidden: true });
@@ -171,7 +185,7 @@ export async function mountSim(section, def, { store } = {}) {
 
   // Buttons under the picture, shown on the step that lists them in `actions`.
   const actionBox = el("div", { class: "sim-actions" });
-  const actions = def.steps.flatMap((step) => (step.actions || []).map((action) => {
+  const actions = (def.steps || []).flatMap((step) => (step.actions || []).map((action) => {
     const button = el("button", { hidden: true });
     button.addEventListener("click", () => {
       const knob = def.knobs.find((k) => k.id === action.knob);
@@ -201,7 +215,7 @@ export async function mountSim(section, def, { store } = {}) {
   function knobControl(knob) {
     const id = `${name}-${knob.id}`;
     const wrapper = el("div", { class: "knob" });
-    const label = el("label", { for: id }, knob.label);
+    const label = el("label", { for: id }, typeof knob.label === "function" ? knob.label({}) : knob.label);
     let input;
     const output = knob.type === "range" ? el("output", { for: id }) : null;
     if (knob.type === "select") {
@@ -217,12 +231,14 @@ export async function mountSim(section, def, { store } = {}) {
     if (output) wrapper.append(output);
     if (knob.help) wrapper.append(el("small", {}, knob.help));
     input.addEventListener(knob.type === "range" ? "input" : "change", () => turn(knob, input, label));
-    inputs[knob.id] = { input, output };
+    inputs[knob.id] = { input, output, knob, label, wrapper };
     return wrapper;
   }
 
   function syncInputs() {
-    for (const [id, { input, output }] of Object.entries(inputs)) {
+    for (const [id, { input, output, knob, label, wrapper }] of Object.entries(inputs)) {
+      if (typeof knob.label === "function") label.textContent = knob.label(knobs);
+      wrapper.hidden = Boolean(knob.hidden?.(knobs));
       if (input.type === "checkbox") input.checked = knobs[id];
       else input.value = knobs[id];
       if (output) output.textContent = knobs[id];
@@ -230,7 +246,7 @@ export async function mountSim(section, def, { store } = {}) {
   }
 
   const snapshot = () => {
-    const step = def.steps[index];
+    const step = steps()[index];
     const state = stateAt(def, data, knobs, index);
     return JSON.stringify([step.text(state, knobs, data), step.table(state, knobs, data)]);
   };
@@ -257,7 +273,7 @@ export async function mountSim(section, def, { store } = {}) {
   }
 
   function draw(progress = 1) {
-    const step = def.steps[index];
+    const step = steps()[index];
     const state = stateAt(def, data, knobs, index);
     const node = asTable ? tableNode(step.table(state, knobs, data)).toDOM()
       : step.view(state, knobs, data, progress).toDOM();
@@ -268,14 +284,14 @@ export async function mountSim(section, def, { store } = {}) {
   }
 
   function render() {
-    const step = def.steps[index];
+    const step = steps()[index];
     const state = stateAt(def, data, knobs, index);
     const words = step.text(state, knobs, data);
     syncInputs();
     description.textContent = words.what;
     draw();
 
-    const template = templates.get(step.id);
+    const template = templates.get(step.code || step.id);
     const showCode = tab === "code" && template;
     codeButton.hidden = explainButton.hidden = !template;
     explainButton.setAttribute("aria-pressed", String(!showCode));
@@ -291,8 +307,10 @@ export async function mountSim(section, def, { store } = {}) {
         h("dt", {}, "Why it matters"), h("dd", {}, words.why)));
     }
 
-    const last = index === def.steps.length - 1;
-    status.textContent = `Step ${index + 1} of ${def.steps.length}: ${step.title}`;
+    const list = steps();
+    const last = index === list.length - 1;
+    buildDots(list);
+    status.textContent = `Step ${index + 1} of ${list.length}: ${step.title}`;
     dots.forEach((dot, i) => (i === index ? dot.setAttribute("aria-current", "step") : dot.removeAttribute("aria-current")));
     back.setAttribute("aria-disabled", String(index === 0));
     next.setAttribute("aria-disabled", String(last));
@@ -305,8 +323,8 @@ export async function mountSim(section, def, { store } = {}) {
   }
 
   function announce() {
-    const step = def.steps[index];
-    live.textContent = `Step ${index + 1} of ${def.steps.length}: ${step.title}. ${description.textContent}`;
+    const step = steps()[index];
+    live.textContent = `Step ${index + 1} of ${steps().length}: ${step.title}. ${description.textContent}`;
   }
 
   /** The hash lists only what differs from the defaults (or from the active break's setup). */
@@ -316,7 +334,7 @@ export async function mountSim(section, def, { store } = {}) {
     const hash = formatHash({ id: name, step: index + 1, break: broken, knobs: changed });
     history.replaceState(null, "", hash);
     store?.last(document.body.dataset.page, hash);
-    store?.sim(name, index + 1, index === def.steps.length - 1);
+    store?.sim(name, index + 1, index === steps().length - 1);
   }
 
   function stop() {
@@ -342,7 +360,7 @@ export async function mountSim(section, def, { store } = {}) {
   function go(i) {
     stop();
     closeAsk();
-    index = Math.min(Math.max(i, 0), def.steps.length - 1);
+    index = Math.min(Math.max(i, 0), steps().length - 1);
     render();
     announce();
     writeHash();
@@ -357,11 +375,11 @@ export async function mountSim(section, def, { store } = {}) {
   }
 
   function forward() {
-    const step = def.steps[index];
+    const step = steps()[index];
     const key = `${step.id}|${JSON.stringify(knobs)}`;
     const wantsGuess = step.ask && document.documentElement.dataset.guess !== "off" && !guessed.has(key);
     if (asking || !wantsGuess) {
-      if (index < def.steps.length - 1) go(index + 1);
+      if (index < steps().length - 1) go(index + 1);
       else closeAsk();
       return;
     }
@@ -413,7 +431,7 @@ export async function mountSim(section, def, { store } = {}) {
   });
 
   function apply(hash) {
-    const wanted = resolveHash(def, hash);
+    const wanted = resolveHash(def, hash, data);
     if (!wanted) return;
     stop();
     closeAsk();
@@ -431,7 +449,7 @@ export async function mountSim(section, def, { store } = {}) {
     stop();
     closeAsk();
     knobs = resolveKnobs(def, setup);
-    index = Math.max(0, stepIndex(def, stepId));
+    index = Math.max(0, stepIndex(steps(), stepId));
     broken = breakId;
     render();
     announce();
@@ -483,7 +501,7 @@ function breakCards(def, show, store) {
       fixed.textContent = `✓ Fixed. ${b.fix.text}`;
       fixedMark.hidden = false;
       store?.brk(key, "fixed");
-      show({ ...b.setup, ...b.fix.setup }, b.startStep, null);
+      show({ ...b.setup, ...b.fix.setup }, b.fix.startStep ?? b.startStep, null);
     });
     root.append(fixedMark, quiz, run, after);
     return root;

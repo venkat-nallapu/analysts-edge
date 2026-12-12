@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadSims, readJson, exists } from "./helpers.mjs";
-import { resolveKnobs, stateAt, stepIndex } from "../src/lib/stepper.js";
+import { resolveKnobs, stateAt, stepIndex, stepsOf } from "../src/lib/stepper.js";
 import { rng } from "../src/lib/rng.js";
 
 const sims = await loadSims();
@@ -20,11 +20,13 @@ for (const { name, def, data } of sims) {
   test(`${name}: shape`, () => {
     assert.equal(def.id, name);
     assert.ok(def.title && def.real);
-    assert.ok(def.steps.length > 0);
-    assert.equal(new Set(def.steps.map((s) => s.id)).size, def.steps.length, "step ids are unique");
+    const defaults = resolveKnobs(def);
+    const steps = stepsOf(def, data, defaults);
+    assert.ok(steps.length > 0);
+    assert.equal(new Set(steps.map((s) => s.id)).size, steps.length, "step ids are unique");
     for (const knob of def.knobs || []) assert.ok(!["step", "break"].includes(knob.id), "knob id is reserved");
     const knobs = resolveKnobs(def);
-    def.steps.forEach((step, i) => {
+    steps.forEach((step, i) => {
       assert.equal(typeof step.table, "function", `${step.id} has table()`);
       const words = step.text(stateAt(def, data, knobs, i), knobs, data);
       for (const key of ["what", "how", "why"]) assert.equal(typeof words[key], "string", `${step.id}.${key}`);
@@ -35,7 +37,7 @@ for (const { name, def, data } of sims) {
     const knobs = freeze(resolveKnobs(def));
     let state = freeze(def.init(data, knobs));
     assert.deepEqual(def.init(data, knobs), state);
-    for (const step of def.steps) {
+    for (const step of stepsOf(def, data, knobs)) {
       const once = step.run(state, knobs, data);
       assert.deepEqual(step.run(state, knobs, data), once, step.id);
       state = freeze(once);
@@ -48,10 +50,17 @@ for (const { name, def, data } of sims) {
       for (const key of Object.keys({ ...b.setup, ...b.fix.setup })) assert.ok(ids.has(key), `${b.id}: knob ${key}`);
       const setup = { ...b.setup, ...b.fix.setup };
       for (const [key, value] of Object.entries(setup)) assert.equal(resolveKnobs(def, setup)[key], value, `${b.id}: ${key} is a legal value`);
-      assert.ok(stepIndex(def, b.startStep) >= 0, `${b.id}: startStep ${b.startStep}`);
+      for (const at of [resolveKnobs(def, b.setup), resolveKnobs(def, setup)]) {
+        assert.ok(stepIndex(stepsOf(def, data, at), b.startStep) >= 0, `${b.id}: startStep ${b.startStep}`);
+      }
+      if (b.fix.startStep) {
+        assert.ok(stepIndex(stepsOf(def, data, resolveKnobs(def, setup)), b.fix.startStep) >= 0, `${b.id}: fix.startStep ${b.fix.startStep}`);
+      }
     }
     if (exists(`data/code/${name}.json`)) {
-      for (const key of Object.keys(readJson(`data/code/${name}.json`))) assert.ok(stepIndex(def, key) >= 0, `code tab ${key}`);
+      // With stepsFor, look through every break's run as well as the default one.
+      const runs = [{}, ...(def.breaks || []).map((b) => b.setup)].flatMap((setup) => stepsOf(def, data, resolveKnobs(def, setup)));
+      for (const key of Object.keys(readJson(`data/code/${name}.json`))) assert.ok(runs.some((s) => (s.code || s.id) === key), `code tab ${key}`);
     }
   });
 }

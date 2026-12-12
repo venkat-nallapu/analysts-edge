@@ -1,0 +1,23 @@
+{
+ "given": {
+  "title": "Describing a tool to the model",
+  "lang": "python",
+  "requires": "OpenAI-compatible tools format; llm() is on the M3 Practice page",
+  "code": "get_weather_tool = {\n    \"type\": \"function\",\n    \"function\": {\n        \"name\": \"get_weather\",\n        \"description\": \"Get the weather forecast for one city on one date.\",\n        \"parameters\": {\n            \"type\": \"object\",\n            \"properties\": {\n                \"city\": {\"type\": \"string\"},\n                \"date\": {\"type\": \"string\", \"description\": \"YYYY-MM-DD\"},\n            },\n            \"required\": [\"city\", \"date\"],\n        },\n    },\n}\nmessages = [\n    {\"role\": \"system\", \"content\": \"Today is 2026-12-12.\"},\n    {\"role\": \"user\", \"content\": \"Will it rain in Bengaluru on Friday?\"},\n]\nreply = llm(messages, tools=[get_weather_tool])\nprint(reply.tool_calls)",
+  "notes": "Other providers use slightly different field names for the same idea."
+ },
+ "call": {
+  "title": "The agent loop with a step limit",
+  "lang": "python",
+  "requires": "Python 3.10+; llm() is on the M3 Practice page",
+  "code": "import json\n\ndef run_agent(messages, tools, functions, max_steps=8):\n    seen = set()\n    for _ in range(max_steps):\n        reply = llm(messages, tools=tools)\n        if not reply.tool_calls:\n            return reply.content  # final answer\n        messages.append(reply)\n        for call in reply.tool_calls:\n            key = (call.function.name, call.function.arguments)\n            if key in seen:\n                result = \"Repeated call. Change the arguments or answer the user.\"\n            else:\n                seen.add(key)\n                args = json.loads(call.function.arguments)\n                result = functions[call.function.name](**args)\n            messages.append({\"role\": \"tool\", \"tool_call_id\": call.id,\n                             \"content\": json.dumps(result)})\n    return \"I could not finish within the step limit.\"",
+  "notes": "A real loop also handles bad JSON, unknown tool names and errors raised by tools."
+ },
+ "result": {
+  "title": "Checking arguments before running a tool",
+  "lang": "python",
+  "requires": "pip install jsonschema  # 4 or newer",
+  "code": "from jsonschema import Draft202012Validator\n\ndef run_tool(name, args, schemas, functions, confirm):\n    if name not in functions:\n        return {\"error\": f\"Unknown tool {name}\"}\n    errors = [e.message for e in Draft202012Validator(schemas[name]).iter_errors(args)]\n    if errors:\n        return {\"error\": \"Invalid arguments: \" + \"; \".join(errors)}\n    if name in {\"book_court\", \"add_calendar_event\"} and not confirm(name, args):\n        return {\"error\": \"The user declined this action.\"}\n    try:\n        return functions[name](**args)\n    except TimeoutError:\n        return {\"error\": \"The service did not answer in time.\"}",
+  "notes": "Return errors as data, so the model can read them and correct itself."
+ }
+}

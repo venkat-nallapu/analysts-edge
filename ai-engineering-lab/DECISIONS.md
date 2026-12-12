@@ -141,3 +141,51 @@ Sign-off: M1 content is accurate for interview use. Signed off 2026-12-12.
 4. Fixed: the KV snippet claimed head size is read from the config; Mistral's config gives it as hidden_size / num_attention_heads (4096 / 32 = 128). The comment and note now say so.
 5. Marked ready: m0-foundations, m0-inference, m0-practice. Not verified: Devanagari rendering of the Hindi example (no Devanagari font on this machine; check on a real device). The failure-atlas entries infer-kv-oom, infer-no-kv-cache and infer-long-prompt are owed to G1.
 Sign-off: M0 content is accurate for interview use. Signed off 2026-12-12.
+
+## Milestone D (D1–D4 and the build part of D5), 2026-12-12
+
+### Choices that depart from the plan or the brief
+1. MCP: the current specification (revision 2026-07-28) has no initialize handshake. The page teaches server/discover, tools/list, tools/call and shows initialize under "Older servers start differently".
+2. MCP Python SDK: version 2 renamed `FastMCP` to `MCPServer`. Snippets use `mcp>=2` and say that the class was FastMCP before.
+3. Engine change, outside the Files column: a sim may give `stepsFor(data, knobs)` instead of `steps`; knob labels may be functions and knobs may have `hidden(knobs)`; a step may name its code tab with `code`. Tests updated to match, and `stepIndex` now takes the list of steps.
+4. Traces live in data/agent/traces/. Extra fields: `title`, `id`, `flag`, tool `error`, and a `harness` role (0 tokens) for retries, confirmations and stops.
+5. The system prompt gives today's date and the "only if rain is likely" rule, so "this Friday" and the overflow story make sense.
+6. In the overflow runs the agent searches courts before checking the weather; otherwise dropping the rule would not change the outcome.
+7. Page 3.3 picks a pattern with a select and a button (the plan says radio buttons).
+8. Added a `workflow` glossary entry.
+
+### D1–D2 3.1 The agent loop
+1. Built: tools.json, 11 traces, m3-loop sim (5 breaks), 3 code snippets, content/m3-agent-loop.md, agent-traces.test.mjs.
+2. Made up: every trace, token counts, and a cost rate of ₹0.30 per 1,000 tokens (stated on the page).
+
+### D3 3.2 Tool calling and MCP
+1. Built: m3-tools sim (6 steps, 2 breaks), data/agent/mcp.json, 3 snippets, content/m3-agent-tools.md.
+2. Made up: 150 tokens per tool, a 16,000-token window, the six servers and the poisoned description.
+3. Checked: the three snippets ran against mcp 2.3.0 in a throwaway virtualenv.
+
+### D4 3.3 Orchestration patterns
+1. Built: m3-patterns sim (5 patterns, 3 breaks), data/agent/patterns.json, 2 snippets, content/m3-agent-patterns.md.
+2. Made up: all call times, token counts and quality scores (stated on the page).
+
+### D5 build part
+1. Built: data/interview/m3.json (15), 20 flashcards, exercises m3_agent_loop, m3_validate_args, m3_tool_router, content/m3-practice.md.
+2. The walkthrough agent and server ran against mcp 2.3.0 with a scripted fake model. No real model was called, and the `openai` calls were not run.
+3. Not done: M3-ACC review and flip to ready.
+
+## D5 (rest) — M3-ACC accuracy review and finish (2026-12-12, Claude Opus 5.5)
+1. Reviewed: pages 3.1–3.3 (text, quizzes, summaries), 15 M3 interview answers, 20 M3 flashcards, data/agent/mcp.json, the sims' "How real is this?" notes, 8 code snippets and the practice page.
+2. Verified MCP independently, not from the build session's notes:
+   - modelcontextprotocol.io lists revision 2026-07-28 as the latest.
+   - Its changelog removes the initialize/notifications/initialized handshake and adds the required server/discover. It moves protocol version and client capabilities into each request's _meta, requires resultType ("complete" / "input_required") on all results, and requires ttlMs and cacheScope ("public"/"private") on discover and list results.
+   - The lifecycle page describes legacy fallback to initialize.
+   - DiscoverResult.supportedVersions is confirmed in the SDK.
+3. Verified the SDK from the mcp 2.3.0 wheel on PyPI (latest, 2.0.0 released 2026-07-28):
+   - FastMCP is gone, and `MCPServer` is exported from `mcp.server`.
+   - `Client` and `StdioServerParameters` are exported from `mcp`.
+   - `Client.list_tools`, `Client.call_tool` and `structured_content` exist.
+   - `run(transport="streamable-http")` exists.
+   The wheel was inspected, not installed or run here.
+4. Accurate as written. The figures are made up but labelled: traces, token counts, the ₹0.30 per 1k rate, 150 tokens per tool, and pattern timings and quality. The content doesn't teach features the spec deprecates (Roots, Sampling, Logging).
+5. Fixed: in the injection break, "Fix it" reopened the same step, where the guard is not yet visible. Breaks can now set `fix.startStep` (stepper.js). The injection fix opens the first confirmation card (id "guard" in injection.guarded.json). stepper.test.mjs checks that every fix.startStep exists.
+6. Marked ready: m3-agent-loop, m3-agent-tools, m3-agent-patterns, m3-practice. Owed to G1: the atlas entries for the M3 breaks. Not run: the OpenAI-compatible llm() calls.
+Sign-off: M3 content is accurate for interview use. Signed off 2026-12-12.

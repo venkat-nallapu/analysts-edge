@@ -22,10 +22,10 @@
    {"slug": "m2-practice", "nav": "M2 Practice: code it and build it", "status": "draft"}
  ]},
  {"id": "m3", "title": "M3 Agents", "pages": [
-   {"slug": "m3-agent-loop", "nav": "3.1 The agent loop", "status": "draft"},
-   {"slug": "m3-agent-tools", "nav": "3.2 Tool calling and MCP", "status": "draft"},
-   {"slug": "m3-agent-patterns", "nav": "3.3 Orchestration patterns", "status": "draft"},
-   {"slug": "m3-practice", "nav": "M3 Practice: code it and build it", "status": "draft"}
+   {"slug": "m3-agent-loop", "nav": "3.1 The agent loop", "status": "ready"},
+   {"slug": "m3-agent-tools", "nav": "3.2 Tool calling and MCP", "status": "ready"},
+   {"slug": "m3-agent-patterns", "nav": "3.3 Orchestration patterns", "status": "ready"},
+   {"slug": "m3-practice", "nav": "M3 Practice: code it and build it", "status": "ready"}
  ]},
  {"id": "m4", "title": "M4 Harness engineering", "pages": [
    {"slug": "m4-harness-anatomy", "nav": "4.1 Anatomy of a model call (context engineering)", "status": "draft"},

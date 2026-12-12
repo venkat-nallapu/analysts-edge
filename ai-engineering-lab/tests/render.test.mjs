@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadSims } from "./helpers.mjs";
-import { resolveKnobs, stateAt } from "../src/lib/stepper.js";
+import { resolveKnobs, stateAt, stepsOf } from "../src/lib/stepper.js";
 import { tableNode } from "../src/lib/table.js";
 import { h, svg, text, wrap } from "../src/lib/svg.js";
 import { bar, line, stackedBar, tokenBudget, scatter, waterfall, chartTable } from "../src/lib/charts.js";
@@ -15,7 +15,7 @@ for (const { name, def, data } of await loadSims()) {
   for (const [label, setup] of settings) {
     test(`${name}: renders with ${label}`, () => {
       const knobs = resolveKnobs(def, setup);
-      def.steps.forEach((step, i) => {
+      stepsOf(def, data, knobs).forEach((step, i) => {
         const where = `${step.id} (${label})`;
         const state = stateAt(def, data, knobs, i);
         for (const progress of step.play ? [0, 0.5, 1] : [1]) {

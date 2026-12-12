@@ -1,0 +1,14 @@
+{"scenario": "happy-path", "maxSteps": 8, "window": 8000, "outcome": "ok", "summary": "Four tool calls and one answer. Rain was likely, so one court was booked and put on the calendar.", "messages": [
+  {"role": "system", "text": "You are a personal assistant. Today is Saturday 2026-12-12. Use the tools for facts and actions. Rule: book a court only if rain is likely. Never invent a tool result.", "tokens": 180},
+  {"role": "tools", "text": "(4 tool definitions)", "tokens": 420},
+  {"role": "user", "text": "If it's likely to rain in Bengaluru this Friday (2026-12-18), book an indoor badminton court for 6pm and put it on my calendar.", "tokens": 40},
+  {"role": "assistant", "title": "Model asks for the weather", "thought": "I need the weather first.", "call": {"name": "get_weather", "args": {"city": "Bengaluru", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Tool replies: 80% rain", "name": "get_weather", "result": {"rain_chance": 80, "summary": "Heavy showers after 4pm"}, "tokens": 30},
+  {"role": "assistant", "title": "Model searches for courts", "thought": "Rain is likely, so I should find a court.", "call": {"name": "search_courts", "args": {"city": "Bengaluru", "indoor": true, "time": "18:00", "date": "2026-12-18"}}, "tokens": 45},
+  {"role": "tool", "title": "Tool replies: 3 courts", "name": "search_courts", "result": [{"id": "c1", "name": "Shuttle Hub Koramangala", "price_inr": 400}, {"id": "c2", "name": "Feather Court HSR", "price_inr": 450}, {"id": "c3", "name": "Smash Arena Indiranagar", "price_inr": 500}], "tokens": 110},
+  {"role": "assistant", "title": "Model books a court", "thought": "Book it for 6pm.", "call": {"name": "book_court", "args": {"court_id": "c1", "date": "2026-12-18", "time": "18:00"}}, "tokens": 45},
+  {"role": "tool", "title": "Tool replies: booked", "name": "book_court", "result": {"booking_id": "B-2041"}, "tokens": 30},
+  {"role": "assistant", "title": "Model adds a calendar event", "thought": "Now put it on the calendar.", "call": {"name": "add_calendar_event", "args": {"title": "Badminton at Shuttle Hub Koramangala", "start": "2026-12-18T18:00:00+05:30", "end": "2026-12-18T19:00:00+05:30"}}, "tokens": 70},
+  {"role": "tool", "title": "Tool replies: event added", "name": "add_calendar_event", "result": {"event_id": "E-88"}, "tokens": 30},
+  {"role": "assistant", "title": "Model gives the answer", "final": "It's 80% likely to rain, so I booked Shuttle Hub Koramangala at 6pm (₹400) and added it to your calendar.", "tokens": 50}
+]}
